@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { connectToMcpServer } from "@opscontext/mcp-client";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { OpsContextService } from "../src/application/ops-context-service.js";
 import type { GitHubGateway, StatusPageGateway } from "../src/application/ports.js";
 import type { ServiceHealthOutput } from "../src/application/schemas.js";
@@ -92,16 +92,15 @@ describe("Host MCP client → OpsContext HTTP server", () => {
     const address = httpServer.address();
     if (!address || typeof address === "string") throw new Error("HTTP test server did not bind a TCP port");
 
-    const connection = await connectToMcpServer(
-      { name: "opscontext-host-integration-test", version: "1.0.0" },
-      { transport: "http", url: `http://127.0.0.1:${address.port}/mcp` }
-    );
+    const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${address.port}/mcp`));
+    const client = new Client({ name: "opscontext-host-integration-test", version: "1.0.0" });
+    await client.connect(transport);
 
     try {
-      const listed = await connection.client.listTools();
+      const listed = await client.listTools();
       expect(listed.tools.map((tool) => tool.name)).toContain("get_service_health");
 
-      const result = await connection.client.callTool({
+      const result = await client.callTool({
         name: "get_service_health",
         arguments: { serviceId: "payments-api" }
       });
@@ -116,7 +115,8 @@ describe("Host MCP client → OpsContext HTTP server", () => {
       const repeated = await connection.client.listTools();
       expect(repeated.tools).toHaveLength(4);
     } finally {
-      await connection.close();
+      await transport.terminateSession().catch(() => undefined);
+      await client.close();
     }
   });
 });
