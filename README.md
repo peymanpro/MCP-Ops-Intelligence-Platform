@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/opscontext-flow.svg" alt="Animated end-to-end architecture of OpsContext: MCP clients, transports, capabilities, public data providers, evidence normalization and incident brief." width="100%" />
+</p>
+
 # OpsContext MCP Server
 
 [![CI](https://github.com/peymanpro/OpsContext-MCP-Server/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/peymanpro/OpsContext-MCP-Server/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
