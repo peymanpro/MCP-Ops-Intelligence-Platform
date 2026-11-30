@@ -31,6 +31,14 @@ export const GetRecentChangesInputSchema = z
   })
   .strict();
 
+export const GetRecentWorkflowRunsInputSchema = z
+  .object({
+    serviceId: ServiceIdSchema,
+    lookbackHours: z.number().int().min(1).max(168).default(24),
+    limit: z.number().int().min(1).max(20).default(10)
+  })
+  .strict();
+
 export const BuildIncidentBriefInputSchema = z
   .object({
     serviceId: ServiceIdSchema,
@@ -50,6 +58,21 @@ export const EvidenceSchema = z
     observedAt: UtcTimestampSchema,
     url: z.url(),
     status: z.string().nullable()
+  })
+  .strict();
+
+export const WorkflowRunSchema = z
+  .object({
+    runId: z.number().int().positive(),
+    name: z.string().min(1),
+    event: z.string().min(1),
+    status: z.string().min(1),
+    conclusion: z.string().nullable(),
+    headBranch: z.string().nullable(),
+    headSha: z.string().min(1),
+    createdAt: UtcTimestampSchema,
+    updatedAt: UtcTimestampSchema,
+    url: z.url()
   })
   .strict();
 
@@ -109,6 +132,23 @@ export const RecentChangesOutputSchema = z
   })
   .strict();
 
+export const RecentWorkflowRunsOutputSchema = z
+  .object({
+    serviceId: ServiceIdSchema,
+    range: z
+      .object({
+        from: UtcTimestampSchema,
+        to: UtcTimestampSchema
+      })
+      .strict(),
+    workflowRuns: z.array(WorkflowRunSchema),
+    totalCount: z.number().int().min(0),
+    sourceState: z.enum(PROVIDER_STATES),
+    generatedAt: UtcTimestampSchema,
+    limitations: z.array(z.string())
+  })
+  .strict();
+
 export const IncidentBriefOutputSchema = z
   .object({
     serviceId: ServiceIdSchema,
@@ -152,10 +192,17 @@ export type GetServiceHealthInput = z.infer<
 export type GetRecentChangesInput = z.infer<
   typeof GetRecentChangesInputSchema
 >;
+export type GetRecentWorkflowRunsInput = z.infer<
+  typeof GetRecentWorkflowRunsInputSchema
+>;
 export type BuildIncidentBriefInput = z.infer<
   typeof BuildIncidentBriefInputSchema
 >;
 export type EvidenceDto = z.infer<typeof EvidenceSchema>;
+export type WorkflowRunDto = z.infer<typeof WorkflowRunSchema>;
 export type ServiceHealthOutput = z.infer<typeof ServiceHealthOutputSchema>;
 export type RecentChangesOutput = z.infer<typeof RecentChangesOutputSchema>;
+export type RecentWorkflowRunsOutput = z.infer<
+  typeof RecentWorkflowRunsOutputSchema
+>;
 export type IncidentBriefOutput = z.infer<typeof IncidentBriefOutputSchema>;
