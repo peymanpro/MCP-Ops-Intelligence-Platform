@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="public/opscontext-flow.svg" alt="Animated end-to-end architecture of OpsContext: MCP clients, transports, capabilities, public data providers, evidence normalization and incident brief." width="100%" />
+  <a href="public/opscontext-flow.svg">
+    <img src="public/opscontext-flow.gif" alt="Animated end-to-end architecture of OpsContext: MCP clients, transports, capabilities, public data providers, evidence normalization and incident brief." width="100%" />
+  </a>
 </p>
 
 # OpsContext MCP Server
