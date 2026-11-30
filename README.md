@@ -2,97 +2,156 @@
 
 An evidence-first MCP server for operational incident triage.
 
-OpsContext brings together public service-status information and public GitHub repository activity, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
+OpsContext combines public service-status information with public GitHub repository activity, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
 
-> **Project status:** Early development. The repository is being built incrementally; the initial scope is intentionally limited to core contracts, two public data providers, and MCP protocol capabilities.
+**Project status:** Early development. The initial server supports stdio and includes three tools, two resources, and one prompt.
 
 ## Why OpsContext?
 
 During an incident, engineers often need to correlate information scattered across service-status pages and source repositories. OpsContext makes that context available to an AI application through the Model Context Protocol (MCP).
 
-It does **not** claim to diagnose an incident or establish causation. It returns traceable evidence, timestamps, source availability, and explicit limitations so that an engineer or an AI host can investigate responsibly.
+It does **not** diagnose an incident or establish causation. It returns traceable evidence, timestamps, source availability, and explicit limitations so an engineer or AI host can investigate responsibly.
 
-## Initial scope
+## MCP capabilities
 
-The first milestone is deliberately small:
+### Tools
 
-- **Tools**
-  - `get_service_health` — retrieve the configured service's public status.
-  - `get_recent_changes` — retrieve recent releases and commits from its configured GitHub repository.
-  - `build_incident_brief` — combine available evidence into a time-bounded incident brief.
-- **Resources**
-  - `opscontext://catalog/services` — list configured services.
-  - `opscontext://runbooks/{serviceId}` — read a service runbook.
-- **Prompt**
-  - `incident_triage` — guide an evidence-based investigation.
+| Tool | Purpose |
+| --- | --- |
+| \`get_service_health\` | Read the configured service's public Statuspage status, components, and unresolved incidents. |
+| \`get_recent_changes\` | Read recent published GitHub releases and commits for the configured repository. |
+| \`build_incident_brief\` | Combine both providers into a time-bounded evidence brief. |
 
-The server is read-only. It does not deploy code, modify incidents, or write to external systems.
+All tools are read-only and accept a configured \`serviceId\`, never an arbitrary URL.
+
+### Resources
+
+| URI | Purpose |
+| --- | --- |
+| \`opscontext://catalog/services\` | Enumerate configured services and available providers. |
+| \`opscontext://runbooks/{serviceId}\` | Read the runbook associated with a configured service. |
+
+### Prompt
+
+| Prompt | Purpose |
+| --- | --- |
+| \`incident_triage\` | Guide the host model through an evidence-based investigation. |
+
+The prompt does not execute tools itself. The MCP host and model decide when to read resources and call tools.
 
 ## Design principles
 
-1. **Evidence before inference.** Every factual signal should point back to its source.
+1. **Evidence before inference.** Every factual signal points to a source.
 2. **Temporal proximity is not causation.** A recent commit is not proof of deployment or incident cause.
 3. **Partial results are useful.** A provider failure must not discard evidence successfully retrieved from another provider.
-4. **Bounded inputs.** Model-supplied identifiers are validated and resolved through an explicit service registry; arbitrary URLs are never accepted as tool inputs.
-5. **Explicit provenance.** Event time and observation time are represented separately.
-6. **Protocol-first.** MCP capabilities remain separate from application and provider logic.
+4. **Bounded inputs.** Model-supplied identifiers are validated and resolved through an explicit service registry.
+5. **Explicit provenance.** Provider event time and OpsContext observation time are represented separately.
+6. **Protocol-first.** MCP capabilities are separate from application and provider logic.
+7. **Read-only by default.** The server does not deploy code or modify external systems.
 
 ## Architecture
 
-```text
+~~~text
 MCP Host
    |
-   | MCP (stdio in the first milestone)
+   | MCP over stdio
    v
 MCP Server
    |-- Tools
    |-- Resources
    |-- Prompts
    |
-Application Services
+Application Service
    |-- Service health
    |-- Recent changes
    |-- Incident brief
    |
-Domain Contracts
-   |-- Service
+Domain contracts
+   |-- Service catalog
    |-- Evidence
    |-- Provider state
    |
-Provider Adapters
+Provider adapters
    |-- Public Statuspage API
    |-- GitHub REST API
-```
+~~~
 
 ## Technology
 
 - TypeScript
-- Node.js
+- Node.js 20+
 - Official MCP TypeScript SDK v2
 - Zod v4
 - pnpm
 - Vitest
 
-The implementation follows the current v2 SDK line and the MCP specification implemented by that SDK. See the [official TypeScript SDK documentation](https://ts.sdk.modelcontextprotocol.io/v2/).
+The implementation follows the official [MCP TypeScript SDK v2 documentation](https://ts.sdk.modelcontextprotocol.io/v2/).
 
 ## Data sources
 
-- [Atlassian Statuspage](https://developer.status.atlassian.com/api) — public status summaries and incident information.
+- [Atlassian Statuspage API](https://developer.status.atlassian.com/api) — public status summaries, component states, and unresolved incidents.
 - [GitHub REST API](https://docs.github.com/en/rest) — public repository releases and commits.
 
-Only public, read-only endpoints are in the initial scope. Service-to-provider mappings are explicitly configured by the operator.
+The initial implementation uses public read-only endpoints. Private Statuspage pages and authenticated management APIs are out of scope.
+
+## Setup
+
+Requirements: Node.js 20 or newer and pnpm 10.
+
+1. Install dependencies:
+
+   \`pnpm install\`
+
+2. Copy the example registry:
+
+   \`cp config/services.example.json config/services.json\`
+
+3. Edit \`config/services.json\` and set a public Statuspage base URL and a public GitHub repository for each service. Statuspage base URLs must be HTTPS origins. The model never supplies these URLs.
+
+4. Start the server:
+
+   \`pnpm dev\`
+
+For a compiled run:
+
+- \`pnpm build\`
+- \`pnpm start\`
+
+The stdio transport reserves stdout for MCP messages. Startup diagnostics are written to stderr.
+
+### Environment variables
+
+| Variable | Description |
+| --- | --- |
+| \`OPSCONTEXT_CONFIG_PATH\` | Optional path to the service registry JSON file. |
+| \`OPSCONTEXT_RUNBOOKS_PATH\` | Optional path to the runbooks directory. |
+
+## Development commands
+
+- \`pnpm typecheck\` — TypeScript validation.
+- \`pnpm test\` — unit and MCP protocol integration tests.
+- \`pnpm build\` — compile the server into \`dist/\`.
+- \`pnpm check\` — run typecheck, tests, and build.
 
 ## Security boundaries
 
 - No arbitrary URL input from tools.
+- Provider URLs are derived only from operator-controlled configuration.
 - No write operations against providers.
-- No secrets or credentials are required for the initial public data sources.
+- Public data sources do not require credentials.
 - Provider-returned text is untrusted data and must never be treated as instructions.
-- Runbook access is restricted to configured service identifiers.
+- Runbook reads are restricted to configured Markdown filenames and checked against the resolved runbooks directory, including symlinks.
 
-## Development
+## Evidence interpretation
 
-The repository is under active development. Setup and run instructions will be added with the first executable server milestone.
+Each evidence item records:
+
+- \`eventAt\` — the provider-reported event timestamp.
+- \`observedAt\` — when OpsContext received the information.
+- \`source\` and \`kind\` — where the information came from and what it describes.
+- \`url\` — a source link for verification.
+
+A repository commit does not prove that the commit was deployed. Timestamp proximity does not establish causation. The incident brief reports evidence and limitations; it does not invent a root cause.
 
 ## License
 

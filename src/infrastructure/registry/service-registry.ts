@@ -1,33 +1,21 @@
 import { readFile } from "node:fs/promises";
 
-import type { ServiceDefinition } from "../../domain/service.js";
+import type { ServiceCatalog, ServiceDefinition } from "../../domain/service.js";
 import { ServiceRegistryConfigSchema } from "./service-registry.schema.js";
 
-export interface ServiceRegistry {
-  list(): readonly ServiceDefinition[];
-  getById(serviceId: string): ServiceDefinition | undefined;
-}
-
-export class ServiceNotFoundError extends Error {
-  constructor(serviceId: string) {
-    super(`Service "${serviceId}" is not present in the service registry.`);
-    this.name = "ServiceNotFoundError";
-  }
-}
-
 /**
- * Builds an immutable read-only registry from operator-supplied configuration.
- * The MCP boundary should resolve model-provided IDs through this registry and
- * must never accept provider URLs or filesystem paths directly from a model.
+ * Builds an immutable read-only catalog from operator-supplied configuration.
+ * The MCP boundary resolves caller-provided IDs through this catalog and never
+ * accepts provider URLs or filesystem paths directly from a model.
  */
-export function createServiceRegistry(input: unknown): ServiceRegistry {
+export function createServiceRegistry(input: unknown): ServiceCatalog {
   const config = ServiceRegistryConfigSchema.parse(input);
   const services = config.services.map(
     (service): ServiceDefinition => ({
       id: service.id,
       name: service.name,
       description: service.description,
-      statusPage: { subdomain: service.statusPage.subdomain },
+      statusPage: { baseUrl: service.statusPage.baseUrl },
       github: {
         owner: service.github.owner,
         repo: service.github.repo
@@ -49,7 +37,7 @@ export function createServiceRegistry(input: unknown): ServiceRegistry {
 
 export async function loadServiceRegistry(
   filePath: string
-): Promise<ServiceRegistry> {
+): Promise<ServiceCatalog> {
   const content = await readFile(filePath, "utf8");
 
   let input: unknown;
@@ -57,7 +45,7 @@ export async function loadServiceRegistry(
     input = JSON.parse(content) as unknown;
   } catch (error) {
     throw new Error(
-      `Service registry at "${filePath}" is not valid JSON.`,
+      "Service registry at " + filePath + " is not valid JSON.",
       { cause: error }
     );
   }

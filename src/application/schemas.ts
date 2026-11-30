@@ -1,23 +1,17 @@
 import * as z from "zod/v4";
 
 import { EVIDENCE_KINDS, EVIDENCE_SOURCES } from "../domain/evidence.js";
-import { DATA_COMPLETENESS, PROVIDER_STATES } from "../domain/provider-state.js";
+import {
+  DATA_COMPLETENESS,
+  PROVIDER_STATES
+} from "../domain/provider-state.js";
 import { SERVICE_ID_PATTERN } from "../domain/service.js";
 
 /**
- * Provider timestamps are normalized to UTC ISO-8601 strings by adapters.
- * The schema requires a full UTC timestamp and rejects unparseable dates.
+ * SDK-facing schemas must be convertible to JSON Schema. Provider adapters
+ * normalize timestamps to UTC before values cross this application boundary.
  */
-export const UtcTimestampSchema = z
-  .string()
-  .regex(
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/,
-    "Expected a UTC ISO-8601 timestamp"
-  )
-  .refine(
-    (value) => Number.isFinite(Date.parse(value)),
-    "Expected a valid UTC timestamp"
-  );
+export const UtcTimestampSchema = z.iso.datetime();
 
 export const ServiceIdSchema = z
   .string()
@@ -54,7 +48,7 @@ export const EvidenceSchema = z
     summary: z.string().nullable(),
     eventAt: UtcTimestampSchema.nullable(),
     observedAt: UtcTimestampSchema,
-    url: z.url().refine((value) => value.startsWith("https://")),
+    url: z.url(),
     status: z.string().nullable()
   })
   .strict();
@@ -89,7 +83,7 @@ export const ServiceHealthOutputSchema = z
           impact: z.string().nullable(),
           createdAt: UtcTimestampSchema,
           updatedAt: UtcTimestampSchema,
-          url: z.url().refine((value) => value.startsWith("https://"))
+          url: z.url()
         })
         .strict()
     ),

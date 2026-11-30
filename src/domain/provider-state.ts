@@ -1,5 +1,6 @@
 export const PROVIDER_STATES = [
   "available",
+  "partial",
   "unavailable",
   "not_configured"
 ] as const;

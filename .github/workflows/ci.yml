@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - "feat/**"
   pull_request:
     branches:
       - main
@@ -18,7 +17,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Typecheck and unit tests
+    name: Typecheck and tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -40,5 +39,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Unit tests
+      - name: Unit and protocol tests
         run: pnpm test
+
+      - name: Build
+        run: pnpm build

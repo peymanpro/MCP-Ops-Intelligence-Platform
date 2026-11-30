@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { ServiceNotFoundError } from "../../src/application/ops-context-service.js";
 import {
-  createServiceRegistry,
-  ServiceNotFoundError
+  createServiceRegistry
 } from "../../src/infrastructure/registry/service-registry.js";
 import { ServiceRegistryConfigSchema } from "../../src/infrastructure/registry/service-registry.schema.js";
 
@@ -12,7 +12,7 @@ const validConfig = {
       id: "payments-api",
       name: "Payments API",
       description: "Payment processing service",
-      statusPage: { subdomain: "example-status" },
+      statusPage: { baseUrl: "https://status.example.com" },
       github: { owner: "example-org", repo: "payments-api" },
       runbookPath: "payments-api.md"
     }
@@ -34,6 +34,41 @@ describe("service registry schema", () => {
     expect(
       ServiceRegistryConfigSchema.safeParse(duplicateConfig).success
     ).toBe(false);
+  });
+
+  it("rejects non-HTTPS Statuspage origins", () => {
+    const unsafeConfig = {
+      services: [
+        {
+          ...validConfig.services[0]!,
+          statusPage: { baseUrl: "http://status.example.com" }
+        }
+      ]
+    };
+
+    expect(
+      ServiceRegistryConfigSchema.safeParse(unsafeConfig).success
+    ).toBe(false);
+  });
+
+  it("rejects Statuspage URLs containing paths or credentials", () => {
+    for (const baseUrl of [
+      "https://user:pass@status.example.com",
+      "https://status.example.com/admin"
+    ]) {
+      const unsafeConfig = {
+        services: [
+          {
+            ...validConfig.services[0]!,
+            statusPage: { baseUrl }
+          }
+        ]
+      };
+
+      expect(
+        ServiceRegistryConfigSchema.safeParse(unsafeConfig).success
+      ).toBe(false);
+    }
   });
 
   it("rejects runbook paths that can escape the runbooks directory", () => {
