@@ -6,25 +6,25 @@
 
 # OpsContext — Enterprise Operations Intelligence
 
-[![CI](https://github.com/peymanpro/OpsContext-MCP-Server/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/peymanpro/OpsContext-MCP-Server/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/peymanpro/MCP-Ops-Intelligence-Platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/peymanpro/MCP-Ops-Intelligence-Platform/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An evidence-first operations intelligence platform, beginning with an MCP server for operational incident triage over local stdio and stateless Streamable HTTP.
 
 OpsContext combines public service-status information, GitHub repository activity, and GitHub Actions workflow outcomes, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
 
-**Project status:** Public preview. The initial implementation includes four tools, two resources, and one prompt. It supports local stdio and a stateless HTTP endpoint for Vercel deployments, with an interactive browser demo.
+**Project status:** Active engineering preview. The MCP Server, reusable MCP Client, NestJS Host security baseline, four tools, two resources, one prompt, and stateless HTTP deployment adapter are implemented. The Host is not yet independently deployed; LLM incident analysis and the full management dashboard remain planned.
 
 
 ## Monorepo layout
 
-The repository is organized as a pnpm workspace. The current implementation is preserved under `servers/opscontext-mcp-server`; the Host, reusable Client, and Dashboard boundaries are documented and will be implemented incrementally.
+The repository is organized as a pnpm workspace. The MCP Server and reusable MCP Client are implemented. A NestJS Host security baseline is present; its separate production deployment and end-to-end Host-to-Server verification are still in progress. The React Dashboard directory is currently a placeholder, not a completed application.
 
 ```text
 apps/
-  mcp-host/                  # AI orchestration, agents, auth, application API
-dashboard/
+  mcp-host/                  # NestJS API boundary, auth, authorization, audit and MCP orchestration
+  dashboard/                 # Planned React operations dashboard
 packages/
-  mcp-client/                # Reusable MCP protocol client (next implementation)
+  mcp-client/                # Reusable official MCP SDK client wrapper
 servers/
   opscontext-mcp-server/     # Existing operational evidence MCP server
 api/                         # Vercel Streamable HTTP deployment adapter
@@ -60,7 +60,7 @@ To connect an MCP client, use the deployed endpoint as its remote server URL:
 }
 ```
 
-The endpoint is a public, read-only demonstration. It uses the checked-in demo registry, exposes no arbitrary provider URL input, and applies Host/Origin checks plus a best-effort per-instance request limit. That in-memory limit is not a distributed quota or an authentication mechanism.
+The endpoint is a public, read-only demonstration. It uses the checked-in demo registry, exposes no arbitrary provider URL input, and applies Host/Origin checks plus a best-effort per-instance request limit. That in-memory limit is not a distributed quota or an authentication mechanism. The NestJS Host is a separate trust boundary; its API-key and tool-allowlist guards do not automatically protect this public demo endpoint.
 
 ## MCP capabilities
 
