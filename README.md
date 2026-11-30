@@ -4,7 +4,7 @@ An evidence-first MCP server for operational incident triage.
 
 OpsContext combines public service-status information with public GitHub repository activity, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
 
-**Project status:** Early development. The initial server supports stdio and includes three tools, two resources, and one prompt.
+**Project status:** Early development. The initial server supports stdio and includes four tools, two resources, and one prompt.
 
 ## Why OpsContext?
 
@@ -20,6 +20,7 @@ It does **not** diagnose an incident or establish causation. It returns traceabl
 | --- | --- |
 | `get_service_health` | Read the configured service's public Statuspage status, components, and unresolved incidents. |
 | `get_recent_changes` | Read recent published GitHub releases and commits for the configured repository. |
+| `get_recent_workflow_runs` | Read recent GitHub Actions workflow run statuses and conclusions for the configured repository. |
 | `build_incident_brief` | Combine both providers into a time-bounded evidence brief. |
 
 All tools are read-only and accept a configured `serviceId`, never an arbitrary URL.
@@ -90,7 +91,7 @@ The implementation follows the official [MCP TypeScript SDK v2 documentation](ht
 ## Data sources
 
 - [Atlassian Statuspage API](https://developer.status.atlassian.com/api) — public status summaries, component states, and unresolved incidents.
-- [GitHub REST API](https://docs.github.com/en/rest) — public repository releases and commits.
+- [GitHub REST API](https://docs.github.com/en/rest) — public repository releases, commits, and Actions workflow runs.
 
 The initial implementation uses public read-only endpoints. Private Statuspage pages and authenticated management APIs are out of scope.
 
@@ -172,7 +173,7 @@ Each evidence item records:
 - `source` and `kind` — where the information came from and what it describes.
 - `url` — a source link for verification.
 
-A repository commit does not prove that the commit was deployed. Timestamp proximity does not establish causation. The incident brief reports evidence and limitations; it does not invent a root cause.
+A repository commit does not prove that the commit was deployed. A successful CI workflow run is not proof of deployment, and a failed workflow run is not proof that users are affected. Timestamp proximity does not establish causation. OpsContext reports evidence and limitations; it does not invent a root cause.
 
 ## License
 
