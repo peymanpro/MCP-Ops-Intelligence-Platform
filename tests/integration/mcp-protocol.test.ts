@@ -44,6 +44,25 @@ describe("OpsContext MCP protocol", () => {
         changes: [],
         sourceState: "available",
         limitations: []
+      }),
+      getRecentWorkflowRuns: async () => ({
+        workflowRuns: [
+          {
+            runId: 9,
+            name: "CI",
+            event: "push",
+            status: "completed",
+            conclusion: "success",
+            headBranch: "main",
+            headSha: "abc123",
+            createdAt: now,
+            updatedAt: now,
+            url: "https://github.com/example-org/payments-api/actions/runs/9"
+          }
+        ],
+        totalCount: 1,
+        sourceState: "available",
+        limitations: []
       })
     };
 
@@ -79,8 +98,20 @@ describe("OpsContext MCP protocol", () => {
       expect(tools.tools.map((tool) => tool.name).sort()).toEqual([
         "build_incident_brief",
         "get_recent_changes",
+        "get_recent_workflow_runs",
         "get_service_health"
       ]);
+
+      const workflowResult = await client.callTool({
+        name: "get_recent_workflow_runs",
+        arguments: { serviceId: "payments-api" }
+      });
+      expect(workflowResult.isError).not.toBe(true);
+      expect(workflowResult.structuredContent).toMatchObject({
+        serviceId: "payments-api",
+        totalCount: 1,
+        workflowRuns: [{ runId: 9, conclusion: "success" }]
+      });
 
       const resources = await client.listResources();
       expect(resources.resources.map((resource) => resource.uri)).toContain(
@@ -133,6 +164,9 @@ describe("OpsContext MCP protocol", () => {
       expect(
         promptContent?.type === "text" ? promptContent.text.toLowerCase() : ""
       ).toContain("temporal proximity");
+      expect(
+        promptContent?.type === "text" ? promptContent.text : ""
+      ).toContain("get_recent_workflow_runs");
     } finally {
       await client.close();
       await server.close();

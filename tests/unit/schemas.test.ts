@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   BuildIncidentBriefInputSchema,
   GetRecentChangesInputSchema,
+  GetRecentWorkflowRunsInputSchema,
   GetServiceHealthInputSchema
 } from "../../src/application/schemas.js";
 
@@ -38,6 +39,27 @@ describe("MCP input schemas", () => {
       GetRecentChangesInputSchema.safeParse({
         serviceId: "payments-api",
         lookbackHours: 168 * 2
+      }).success
+    ).toBe(false);
+  });
+
+  it("applies bounded defaults for recent workflow runs", () => {
+    expect(
+      GetRecentWorkflowRunsInputSchema.parse({
+        serviceId: "payments-api"
+      })
+    ).toEqual({
+      serviceId: "payments-api",
+      lookbackHours: 24,
+      limit: 10
+    });
+  });
+
+  it("rejects workflow run limits above twenty", () => {
+    expect(
+      GetRecentWorkflowRunsInputSchema.safeParse({
+        serviceId: "payments-api",
+        limit: 21
       }).success
     ).toBe(false);
   });

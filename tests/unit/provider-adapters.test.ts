@@ -321,4 +321,115 @@ describe("GitHubAdapter", () => {
       "GitHub commits response did not match the expected schema."
     );
   });
+
+  it("normalizes recent GitHub Actions workflow runs and applies the requested time window", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockImplementation(
+      async (input, init) => {
+        const url = new URL(String(input));
+        expect(url.pathname).toBe(
+          "/repos/example-org/payments-api/actions/runs"
+        );
+        expect(url.searchParams.get("per_page")).toBe("100");
+        expect(url.searchParams.get("created")).toBe(
+          query.from + ".." + query.to
+        );
+        expect(new Headers(init?.headers).get("accept")).toBe(
+          "application/vnd.github+json"
+        );
+        return jsonResponse({
+          total_count: 3,
+          workflow_runs: [
+            {
+              id: 101,
+              name: "CI",
+              event: "push",
+              status: "completed",
+              conclusion: "failure",
+              head_branch: "main",
+              head_sha: "abc123",
+              created_at: "2026-11-30T11:55:00Z",
+              updated_at: "2026-11-30T11:58:00Z",
+              html_url: "https://github.com/example-org/payments-api/actions/runs/101"
+            },
+            {
+              id: 100,
+              name: "Old run",
+              event: "push",
+              status: "completed",
+              conclusion: "success",
+              head_branch: "main",
+              head_sha: "old123",
+              created_at: "2026-11-29T23:59:00Z",
+              updated_at: "2026-11-30T00:01:00Z",
+              html_url: "https://github.com/example-org/payments-api/actions/runs/100"
+            },
+            {
+              id: 102,
+              name: "Invalid timestamp",
+              event: "push",
+              status: "completed",
+              conclusion: "success",
+              head_branch: "main",
+              head_sha: "bad123",
+              created_at: "not-a-date",
+              updated_at: "2026-11-30T11:59:00Z",
+              html_url: "https://github.com/example-org/payments-api/actions/runs/102"
+            }
+          ]
+        });
+      }
+    );
+    const adapter = new GitHubAdapter(
+      new JsonHttpClient({ fetchImpl }),
+      new TtlCache()
+    );
+
+    const result = await adapter.getRecentWorkflowRuns(service, {
+      from: query.from,
+      to: query.to,
+      limit: query.limit
+    });
+
+    expect(result.sourceState).toBe("available");
+    expect(result.totalCount).toBe(3);
+    expect(result.workflowRuns).toHaveLength(1);
+    expect(result.workflowRuns[0]).toMatchObject({
+      runId: 101,
+      name: "CI",
+      event: "push",
+      status: "completed",
+      conclusion: "failure",
+      headBranch: "main",
+      headSha: "abc123",
+      createdAt: "2026-11-30T11:55:00.000Z",
+      updatedAt: "2026-11-30T11:58:00.000Z",
+      url: "https://github.com/example-org/payments-api/actions/runs/101"
+    });
+    expect(result.limitations).toContain(
+      "A GitHub Actions workflow run with invalid timestamps was omitted."
+    );
+  });
+
+  it("reports unavailable when the GitHub Actions endpoint fails", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse({ message: "Resource not accessible" }, 403)
+    );
+    const adapter = new GitHubAdapter(
+      new JsonHttpClient({ fetchImpl, maxAttempts: 1 }),
+      new TtlCache()
+    );
+
+    const result = await adapter.getRecentWorkflowRuns(service, {
+      from: query.from,
+      to: query.to,
+      limit: query.limit
+    });
+
+    expect(result.sourceState).toBe("unavailable");
+    expect(result.workflowRuns).toEqual([]);
+    expect(result.limitations).toContain(
+      "GitHub Actions workflow runs request failed (HTTP 403)."
+    );
+  });
+
 });
