@@ -9,12 +9,12 @@
   "scripts": {
     "dev": "pnpm --filter @opscontext/mcp-server dev",
     "inspect": "pnpm --filter @opscontext/mcp-server inspect",
-    "build": "pnpm --filter @opscontext/mcp-server build",
+    "build": "pnpm -r --if-present build",
     "start": "pnpm --filter @opscontext/mcp-server start",
-    "typecheck": "pnpm --filter @opscontext/mcp-server typecheck",
-    "test": "pnpm --filter @opscontext/mcp-server test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
     "test:watch": "pnpm --filter @opscontext/mcp-server test:watch",
-    "check": "pnpm --filter @opscontext/mcp-server check"
+    "check": "pnpm -r --if-present check"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
