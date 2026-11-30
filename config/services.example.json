@@ -1,0 +1,17 @@
+{
+  "services": [
+    {
+      "id": "payments-api",
+      "name": "Payments API",
+      "description": "Example payment-processing service configuration.",
+      "statusPage": {
+        "subdomain": "replace-with-statuspage-subdomain"
+      },
+      "github": {
+        "owner": "example-org",
+        "repo": "payments-api"
+      },
+      "runbookPath": "payments-api.md"
+    }
+  ]
+}
