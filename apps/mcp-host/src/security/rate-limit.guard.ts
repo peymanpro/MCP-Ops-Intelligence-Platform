@@ -1,4 +1,5 @@
-import { CanActivate, ExecutionContext, Injectable, TooManyRequestsException } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import type { CanActivate, ExecutionContext } from "@nestjs/common";
 
 type Bucket = { count: number; resetAt: number };
 
@@ -29,7 +30,7 @@ export class RateLimitGuard implements CanActivate {
       }
     }
     if (bucket.count > limit) {
-      throw new TooManyRequestsException("Rate limit exceeded");
+      throw new HttpException("Rate limit exceeded", HttpStatus.TOO_MANY_REQUESTS);
     }
     return true;
   }
