@@ -4,11 +4,9 @@
   "functions": {
     "api/mcp.ts": {
       "maxDuration": 30,
-      "regions": [
-        "fra1"
-      ],
+      "regions": ["fra1"],
       "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
     }
   },
-  "installCommand": "corepack enable && pnpm install --no-frozen-lockfile"
+  "installCommand": "corepack enable && corepack prepare pnpm@10.24.0 --activate && pnpm install --no-frozen-lockfile"
 }
