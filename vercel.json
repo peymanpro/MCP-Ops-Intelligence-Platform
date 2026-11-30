@@ -4,8 +4,10 @@
   "functions": {
     "api/mcp.ts": {
       "maxDuration": 30,
-      "regions": ["fra1"],
-      "includeFiles": ["config/services.demo.json", "runbooks/**"]
+      "regions": [
+        "fra1"
+      ],
+      "includeFiles": "{config/services.demo.json,runbooks/**}"
     }
   }
 }
