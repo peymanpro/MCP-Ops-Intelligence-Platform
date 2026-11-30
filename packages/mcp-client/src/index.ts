@@ -56,7 +56,12 @@ export async function connectToMcpServer(
       ? () => transport.terminateSession()
       : async () => undefined;
 
-  await client.connect(transport);
+  try {
+    await client.connect(transport);
+  } catch (error) {
+    await client.close().catch(() => undefined);
+    throw error;
+  }
 
   return {
     client,
