@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000" role="img" aria-labelledby="title desc">
+  <title id="title">OpsContext MCP Server — end-to-end operational evidence flow</title>
+  <desc id="desc">MCP clients connect through stdio or stateless Streamable HTTP. Four tools, two resources and one prompt use operator-configured services to collect Statuspage, GitHub and GitHub Actions data in parallel, normalize traceable evidence and return an incident brief with explicit source coverage and limitations.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#081321"/>
+      <stop offset=".55" stop-color="#101c30"/>
+      <stop offset="1" stop-color="#0a1424"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#4de2ff"/><stop offset="1" stop-color="#3697ff"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#b39aff"/><stop offset="1" stop-color="#8065ed"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#63e6b2"/><stop offset="1" stop-color="#24b98c"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffd17a"/><stop offset="1" stop-color="#f59e42"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#8ba4c4" stroke-opacity=".055" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow-cyan" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6" fill="none" stroke="#4ddcff" stroke-width="1.3"/>
+    </marker>
+    <marker id="arrow-violet" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6" fill="none" stroke="#a993ff" stroke-width="1.3"/>
+    </marker>
+    <style>
+      text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+      .eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;fill:#8fa7c5}
+      .heading{font-size:21px;font-weight:700;fill:#eef6ff}
+      .body{font-size:14px;fill:#b5c5da}
+      .small{font-size:12px;fill:#8ea4c0}
+      .tiny{font-size:10px;font-weight:700;letter-spacing:1.1px;fill:#9eb2cc}
+      .card{fill:#101f33;stroke:#2a405b;stroke-width:1.2}
+      .subcard{fill:#14263d;stroke:#2b4664;stroke-width:1}
+      .flow{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:8 12;animation:flow 2.2s linear infinite}
+      .flow-fast{animation-duration:1.5s}
+      .flow-slow{animation-duration:2.8s}
+      .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+      .dot{filter:url(#glow);animation:blink 2s ease-in-out infinite}
+      @keyframes flow{to{stroke-dashoffset:-80}}
+      @keyframes pulse{0%,100%{opacity:.52;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+      @keyframes blink{0%,100%{opacity:.45}50%{opacity:1}}
+      @media (prefers-reduced-motion:reduce){.flow,.pulse,.dot{animation:none!important}}
+    </style>
+  </defs>
+
+  <rect width="1440" height="1000" rx="26" fill="url(#bg)"/>
+  <rect width="1440" height="1000" rx="26" fill="url(#grid)"/>
+  <circle cx="1240" cy="90" r="220" fill="#2879a8" opacity=".07"/>
+  <circle cx="140" cy="820" r="250" fill="#6853bd" opacity=".06"/>
+
+  <!-- Header -->
+  <g transform="translate(58 48)">
+    <rect x="0" y="0" width="34" height="34" rx="10" fill="url(#cyan)" opacity=".95"/>
+    <path d="M9 17h16M17 9v16M11 11l12 12M23 11L11 23" stroke="#071626" stroke-width="1.7" stroke-linecap="round"/>
+    <text x="48" y="14" class="eyebrow">OPERATIONAL INTELLIGENCE • MCP SERVER</text>
+    <text x="48" y="51" font-size="34" font-weight="800" fill="#f3f8ff">OpsContext</text>
+    <text x="48" y="76" font-size="15" fill="#a8bdd5">From scattered operational signals to a traceable incident investigation</text>
+  </g>
+  <g transform="translate(1135 55)">
+    <rect width="245" height="40" rx="20" fill="#102c31" stroke="#28695e"/>
+    <circle cx="19" cy="20" r="5" fill="#56e0b0" class="pulse"/>
+    <text x="34" y="25" font-size="12" font-weight="800" letter-spacing="1.1" fill="#8ce9c7">READ-ONLY • EVIDENCE-FIRST</text>
+  </g>
+
+  <!-- Top-level entry and MCP layers -->
+  <g>
+    <rect class="card" x="48" y="130" width="235" height="190" rx="18"/>
+    <text x="70" y="160" class="eyebrow">01 / CONSUMERS</text>
+    <text x="70" y="191" class="heading">MCP clients</text>
+    <g transform="translate(70 207)">
+      <rect class="subcard" width="190" height="30" rx="8"/>
+      <circle cx="15" cy="15" r="4" fill="#4ddcff"/>
+      <text x="28" y="20" class="body">AI host / agent</text>
+      <rect class="subcard" y="38" width="190" height="30" rx="8"/>
+      <circle cx="15" cy="53" r="4" fill="#a993ff"/>
+      <text x="28" y="58" class="body">MCP Inspector</text>
+      <rect class="subcard" y="76" width="190" height="30" rx="8"/>
+      <circle cx="15" cy="91" r="4" fill="#63e6b2"/>
+      <text x="28" y="96" class="body">Browser demo</text>
+    </g>
+
+    <rect class="card" x="307" y="130" width="250" height="190" rx="18"/>
+    <text x="329" y="160" class="eyebrow">02 / TRANSPORTS</text>
+    <text x="329" y="191" class="heading">Two ways in</text>
+    <g transform="translate(329 207)">
+      <rect class="subcard" width="206" height="42" rx="9"/>
+      <path d="M14 15h13M14 22h13M14 29h8" stroke="#4ddcff" stroke-width="1.7" stroke-linecap="round"/>
+      <text x="39" y="19" class="body" font-weight="700">Local stdio</text>
+      <text x="39" y="33" class="small">Process-to-process</text>
+      <rect class="subcard" y="52" width="206" height="49" rx="9"/>
+      <path d="M14 67h15M14 74h15M14 81h9" stroke="#a993ff" stroke-width="1.7" stroke-linecap="round"/>
+      <text x="39" y="69" class="body" font-weight="700">Streamable HTTP</text>
+      <text x="39" y="86" class="small">Stateless • Vercel /api/mcp</text>
+    </g>
+
+    <rect x="581" y="115" width="510" height="220" rx="20" fill="#11253c" stroke="#39708c" stroke-width="1.6"/>
+    <rect x="581" y="115" width="510" height="5" rx="2.5" fill="url(#cyan)"/>
+    <text x="606" y="151" class="eyebrow" fill="#62dcf8">03 / PROTOCOL LAYER</text>
+    <text x="606" y="183" font-size="24" font-weight="800" fill="#f2f8ff">MCP Server</text>
+    <text x="606" y="204" class="small">One shared application composition • typed inputs and outputs</text>
+    <g transform="translate(606 221)">
+      <rect width="136" height="34" rx="9" fill="#123548" stroke="#287f9b"/>
+      <text x="68" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#73e4ff">4 TOOLS</text>
+      <rect x="146" width="145" height="34" rx="9" fill="#29264b" stroke="#6757a7"/>
+      <text x="218" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#c2b5ff">2 RESOURCES</text>
+      <rect x="301" width="158" height="34" rx="9" fill="#17392f" stroke="#347d64"/>
+      <text x="380" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#8ae7bd">1 PROMPT</text>
+    </g>
+    <text x="606" y="282" class="small">Tools  health • changes • workflow runs • incident brief</text>
+    <text x="606" y="303" class="small">Resources  service catalog • service runbooks</text>
+    <text x="606" y="324" class="small">Prompt  incident_triage → evidence-led host investigation</text>
+
+    <rect class="card" x="1115" y="130" width="277" height="190" rx="18"/>
+    <text x="1137" y="160" class="eyebrow">04 / OPERATOR CONTROL</text>
+    <text x="1137" y="191" class="heading">Service registry</text>
+    <g transform="translate(1137 207)">
+      <circle cx="5" cy="6" r="3" fill="#63e6b2"/>
+      <text x="17" y="10" class="body">Configured serviceId</text>
+      <circle cx="5" cy="34" r="3" fill="#63e6b2"/>
+      <text x="17" y="38" class="body">Trusted provider endpoints</text>
+      <circle cx="5" cy="62" r="3" fill="#63e6b2"/>
+      <text x="17" y="66" class="body">Runbook file mapping</text>
+      <rect x="0" y="82" width="231" height="25" rx="7" fill="#18372f" stroke="#286c58"/>
+      <text x="115" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#8ce8bf">No caller-supplied URLs</text>
+    </g>
+  </g>
+
+  <!-- Animated request / configuration paths -->
+  <path d="M283 224H307" class="flow" stroke="#4ddcff" marker-end="url(#arrow-cyan)"/>
+  <path d="M557 224H581" class="flow flow-fast" stroke="#4ddcff" marker-end="url(#arrow-cyan)"/>
+  <path d="M1115 224H1091" class="flow flow-slow" stroke="#a993ff" marker-end="url(#arrow-violet)"/>
+  <circle cx="295" cy="224" r="4" fill="#4ddcff" class="dot"/>
+  <circle cx="569" cy="224" r="4" fill="#4ddcff" class="dot"/>
+
+  <!-- Fan-out bus from the application service to public data providers -->
+  <path d="M836 335V371H248V408" class="flow" stroke="#4ddcff" marker-end="url(#arrow-cyan)"/>
+  <path d="M836 335V408" class="flow flow-fast" stroke="#4ddcff" marker-end="url(#arrow-cyan)"/>
+  <path d="M836 371H1192V408" class="flow flow-slow" stroke="#4ddcff" marker-end="url(#arrow-cyan)"/>
+  <circle cx="248" cy="384" r="4" fill="#4ddcff" class="dot"/>
+  <circle cx="836" cy="389" r="4" fill="#4ddcff" class="dot"/>
+  <circle cx="1192" cy="384" r="4" fill="#4ddcff" class="dot"/>
+  <text x="720" y="366" text-anchor="end" class="tiny" fill="#59d9f5">PARALLEL COLLECTION • SHARED TIME WINDOW</text>
+
+  <!-- Provider cards -->
+  <g>
+    <rect class="card" x="48" y="410" width="400" height="190" rx="18"/>
+    <rect x="48" y="410" width="5" height="190" rx="2.5" fill="url(#green)"/>
+    <g transform="translate(73 437)">
+      <circle cx="16" cy="16" r="15" fill="#173b36" stroke="#2b8a70"/>
+      <path d="M16 7v9l6 4" stroke="#75e8bd" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <text x="46" y="13" class="eyebrow" fill="#77e5bc">SOURCE A</text>
+      <text x="46" y="39" class="heading">Statuspage</text>
+    </g>
+    <text x="73" y="507" class="body">Public service health</text>
+    <g transform="translate(73 523)">
+      <rect width="145" height="27" rx="7" fill="#17382f" stroke="#2f745e"/>
+      <text x="72" y="18" text-anchor="middle" class="small" fill="#9ae9c8">Component states</text>
+      <rect x="154" width="150" height="27" rx="7" fill="#17382f" stroke="#2f745e"/>
+      <text x="229" y="18" text-anchor="middle" class="small" fill="#9ae9c8">Active incidents</text>
+    </g>
+    <text x="73" y="579" class="small">Status summary • impact • provider timestamps</text>
+
+    <rect class="card" x="520" y="410" width="400" height="190" rx="18"/>
+    <rect x="520" y="410" width="5" height="190" rx="2.5" fill="url(#cyan)"/>
+    <g transform="translate(545 437)">
+      <circle cx="16" cy="16" r="15" fill="#15354b" stroke="#287c9c"/>
+      <path d="M9 16h14M16 9v14" stroke="#73dcfa" stroke-width="1.8" stroke-linecap="round"/>
+      <text x="46" y="13" class="eyebrow" fill="#6bdcf7">SOURCE B</text>
+      <text x="46" y="39" class="heading">GitHub REST API</text>
+    </g>
+    <text x="545" y="507" class="body">Configured public repository</text>
+    <g transform="translate(545 523)">
+      <rect width="145" height="27" rx="7" fill="#143348" stroke="#286987"/>
+      <text x="72" y="18" text-anchor="middle" class="small" fill="#9beaff">Releases</text>
+      <rect x="154" width="150" height="27" rx="7" fill="#143348" stroke="#286987"/>
+      <text x="229" y="18" text-anchor="middle" class="small" fill="#9beaff">Commits</text>
+    </g>
+    <text x="545" y="579" class="small">Published changes • source links • event times</text>
+
+    <rect class="card" x="992" y="410" width="400" height="190" rx="18"/>
+    <rect x="992" y="410" width="5" height="190" rx="2.5" fill="url(#amber)"/>
+    <g transform="translate(1017 437)">
+      <circle cx="16" cy="16" r="15" fill="#423323" stroke="#9a6a35"/>
+      <path d="M9 11h14v11H9zM12 8v6M20 8v6" stroke="#ffd28a" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <text x="46" y="13" class="eyebrow" fill="#ffd28a">SOURCE C</text>
+      <text x="46" y="39" class="heading">GitHub Actions</text>
+    </g>
+    <text x="1017" y="507" class="body">Workflow execution evidence</text>
+    <g transform="translate(1017 523)">
+      <rect width="145" height="27" rx="7" fill="#3a3025" stroke="#8e6539"/>
+      <text x="72" y="18" text-anchor="middle" class="small" fill="#ffdaa0">Run status</text>
+      <rect x="154" width="150" height="27" rx="7" fill="#3a3025" stroke="#8e6539"/>
+      <text x="229" y="18" text-anchor="middle" class="small" fill="#ffdaa0">Conclusion</text>
+    </g>
+    <text x="1017" y="579" class="small">Branch • commit SHA • event • run URL</text>
+  </g>
+
+  <!-- Evidence paths converge -->
+  <path d="M248 600V635H720V665" class="flow" stroke="#63e6b2" marker-end="url(#arrow-cyan)"/>
+  <path d="M720 600V665" class="flow flow-fast" stroke="#4ddcff" marker-end="url(#arrow-cyan)"/>
+  <path d="M1192 600V635H720V665" class="flow flow-slow" stroke="#ffd17a" marker-end="url(#arrow-cyan)"/>
+  <circle cx="248" cy="635" r="4" fill="#63e6b2" class="dot"/>
+  <circle cx="720" cy="645" r="4" fill="#4ddcff" class="dot"/>
+  <circle cx="1192" cy="635" r="4" fill="#ffd17a" class="dot"/>
+
+  <!-- Normalization and incident brief -->
+  <rect x="128" y="668" width="1184" height="202" rx="20" fill="#10243a" stroke="#3b6a82" stroke-width="1.4"/>
+  <rect x="128" y="668" width="1184" height="5" rx="2.5" fill="url(#cyan)"/>
+  <g transform="translate(158 695)">
+    <text class="eyebrow" fill="#5edcf5">05 / APPLICATION SERVICE</text>
+    <text y="31" font-size="23" font-weight="800" fill="#f2f8ff">Build a unified incident brief</text>
+    <text y="55" class="small">Validate • collect concurrently • normalize • preserve provenance • report gaps</text>
+  </g>
+  <g transform="translate(158 772)">
+    <rect width="206" height="66" rx="10" fill="#152d45" stroke="#35516e"/>
+    <text x="15" y="23" class="tiny">NORMALIZED EVIDENCE</text>
+    <text x="15" y="45" font-size="12" fill="#e0eaf7">source • kind • evidenceId</text>
+    <rect x="219" width="206" height="66" rx="10" fill="#152d45" stroke="#35516e"/>
+    <text x="234" y="23" class="tiny">TIME PROVENANCE</text>
+    <text x="234" y="45" font-size="12" fill="#e0eaf7">eventAt • observedAt</text>
+    <rect x="438" width="206" height="66" rx="10" fill="#152d45" stroke="#35516e"/>
+    <text x="453" y="23" class="tiny">TRACEABILITY</text>
+    <text x="453" y="45" font-size="12" fill="#e0eaf7">evidence URLs • linked signals</text>
+    <rect x="657" width="206" height="66" rx="10" fill="#152d45" stroke="#35516e"/>
+    <text x="672" y="23" class="tiny">PARTIAL FAILURE TOLERANCE</text>
+    <text x="672" y="45" font-size="12" fill="#e0eaf7">keep successful provider data</text>
+    <rect x="876" width="248" height="66" rx="10" fill="#152d45" stroke="#35516e"/>
+    <text x="891" y="23" class="tiny">DATA COMPLETENESS</text>
+    <rect x="891" y="34" width="66" height="21" rx="6" fill="#174535" stroke="#327f61"/>
+    <text x="924" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#8de8bf">complete</text>
+    <rect x="964" y="34" width="62" height="21" rx="6" fill="#453a22" stroke="#8d7137"/>
+    <text x="995" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#ffdb91">partial</text>
+    <rect x="1033" y="34" width="77" height="21" rx="6" fill="#472b37" stroke="#8c4c62"/>
+    <text x="1071" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#ffabc2">unavailable</text>
+  </g>
+
+  <!-- Result and safety boundary -->
+  <path d="M720 870V898" class="flow flow-fast" stroke="#a993ff" marker-end="url(#arrow-violet)"/>
+  <g transform="translate(128 904)">
+    <rect width="1184" height="55" rx="13" fill="#171e39" stroke="#554c83"/>
+    <circle cx="27" cy="27" r="7" fill="#a993ff" class="pulse"/>
+    <text x="47" y="23" font-size="13" font-weight="800" fill="#d2c8ff">MCP RESPONSE → AI HOST / ENGINEER</text>
+    <text x="47" y="41" class="small">Structured incident brief • facts and signals • source coverage • evidence links • limitations</text>
+    <path d="M770 14V41" stroke="#514b75"/>
+    <text x="795" y="23" font-size="12" font-weight="800" fill="#ffdaa0">INTERPRETATION BOUNDARY</text>
+    <text x="795" y="41" class="small">Evidence, not diagnosis • time proximity ≠ causation • no writes or deployments</text>
+  </g>
+  <text x="720" y="984" text-anchor="middle" font-size="10" letter-spacing="1.3" fill="#68809e">OPSCONTEXT • PUBLIC READ-ONLY SIGNALS • OPERATOR-CONFIGURED SOURCES</text>
+</svg>
