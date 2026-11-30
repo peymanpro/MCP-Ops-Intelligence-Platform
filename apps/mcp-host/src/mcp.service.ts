@@ -1,15 +1,14 @@
 import {
   Injectable,
-  OnModuleDestroy,
-  OnModuleInit,
   ServiceUnavailableException
 } from "@nestjs/common";
+import type { OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { connectToMcpServer, type McpConnection } from "@opscontext/mcp-client";
 import { loadConfig } from "./config.js";
 
 @Injectable()
 export class McpService implements OnModuleInit, OnModuleDestroy {
-  private connection?: McpConnection;
+  private connection: McpConnection | undefined;
   private readonly config = loadConfig();
 
   async onModuleInit(): Promise<void> {
@@ -40,11 +39,9 @@ export class McpService implements OnModuleInit, OnModuleDestroy {
       throw new ServiceUnavailableException("MCP server is not configured or connected");
     }
 
-    const result = await this.connection.client.callTool({
+    return this.connection.client.callTool({
       name,
       arguments: args
     });
-
-    return result;
   }
 }
