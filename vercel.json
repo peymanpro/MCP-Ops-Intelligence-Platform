@@ -7,7 +7,7 @@
       "regions": [
         "fra1"
       ],
-      "includeFiles": "{config/services.demo.json,runbooks/**}"
+      "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
     }
   }
 }

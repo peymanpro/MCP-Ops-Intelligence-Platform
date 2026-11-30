@@ -7,18 +7,18 @@ import {
   originValidationResponse
 } from "@modelcontextprotocol/server";
 
-import { createOpsContextRuntime } from "../src/runtime/ops-context-runtime.js";
-import { createOpsContextMcpServer } from "../src/mcp/server.js";
+import { createOpsContextRuntime } from "../servers/opscontext-mcp-server/src/runtime/ops-context-runtime.js";
+import { createOpsContextMcpServer } from "../servers/opscontext-mcp-server/src/mcp/server.js";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const runtimePromise = createOpsContextRuntime({
   configPath: resolve(
     process.env.OPSCONTEXT_CONFIG_PATH ??
-      join(projectRoot, "config", "services.demo.json")
+      join(projectRoot, "servers", "opscontext-mcp-server", "config", "services.demo.json")
   ),
   runbooksDirectory: resolve(
     process.env.OPSCONTEXT_RUNBOOKS_PATH ??
-      join(projectRoot, "runbooks")
+      join(projectRoot, "servers", "opscontext-mcp-server", "runbooks")
   )
 });
 
