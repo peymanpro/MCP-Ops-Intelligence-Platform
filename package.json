@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "pnpm --filter @opscontext/mcp-server dev",
@@ -26,5 +26,6 @@
     "tsx": "^4.20.0",
     "typescript": "^6.0.0",
     "vitest": "^4.0.0"
-  }
+  },
+  "packageManager": "pnpm@10.24.0"
 }
