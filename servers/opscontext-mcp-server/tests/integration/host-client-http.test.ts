@@ -3,11 +3,11 @@ import { once } from "node:events";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { OpsContextService } from "../src/application/ops-context-service.js";
-import type { GitHubGateway, StatusPageGateway } from "../src/application/ports.js";
-import type { ServiceHealthOutput } from "../src/application/schemas.js";
-import { createServiceRegistry } from "../src/infrastructure/registry/service-registry.js";
-import { createOpsContextMcpServer } from "../src/mcp/server.js";
+import { OpsContextService } from "../../src/application/ops-context-service.js";
+import type { GitHubGateway, StatusPageGateway } from "../../src/application/ports.js";
+import type { ServiceHealthOutput } from "../../src/application/schemas.js";
+import { createServiceRegistry } from "../../src/infrastructure/registry/service-registry.js";
+import { createOpsContextMcpServer } from "../../src/mcp/server.js";
 
 describe("Host MCP client → OpsContext HTTP server", () => {
   let closeServer: (() => Promise<void>) | undefined;
@@ -68,7 +68,7 @@ describe("Host MCP client → OpsContext HTTP server", () => {
           else if (value !== undefined) headers.set(key, value);
         }
         const request = new Request(`http://127.0.0.1:${(httpServer.address() as { port: number }).port}${incoming.url ?? "/"}`, {
-          method: incoming.method,
+          method: incoming.method ?? "GET",
           headers,
           ...(body === undefined ? {} : { body })
         });
@@ -112,7 +112,7 @@ describe("Host MCP client → OpsContext HTTP server", () => {
 
       // A second exchange verifies that the same client remains usable
       // without relying on server-side session affinity.
-      const repeated = await connection.client.listTools();
+      const repeated = await client.listTools();
       expect(repeated.tools).toHaveLength(4);
     } finally {
       await transport.terminateSession().catch(() => undefined);
