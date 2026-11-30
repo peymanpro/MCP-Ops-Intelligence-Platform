@@ -1,11 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
+import { Injectable,
   ServiceUnavailableException,
   UnauthorizedException
 } from "@nestjs/common";
+import type { CanActivate, ExecutionContext } from "@nestjs/common";
 
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
