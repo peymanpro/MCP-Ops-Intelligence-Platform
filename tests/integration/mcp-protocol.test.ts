@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { GitHubGateway, StatusPageGateway } from "../../src/application/ports.js";
 import { OpsContextService } from "../../src/application/ops-context-service.js";
@@ -108,29 +108,30 @@ describe("OpsContext MCP protocol", () => {
       const catalogResult = await client.readResource({
         uri: "opscontext://catalog/services"
       });
-      expect(catalogResult.contents[0]).toMatchObject({
-        mimeType: "application/json"
-      });
-      expect("text" in catalogResult.contents[0] ? catalogResult.contents[0].text : "")
-        .toContain("Payments API");
+      const catalogContent = catalogResult.contents.at(0);
+      if (!catalogContent || !("text" in catalogContent)) {
+        throw new Error("Service catalog did not return a text resource.");
+      }
+      expect(catalogContent.mimeType).toBe("application/json");
+      expect(catalogContent.text).toContain("Payments API");
 
       const runbookResult = await client.readResource({
         uri: "opscontext://runbooks/payments-api"
       });
-      expect("text" in runbookResult.contents[0] ? runbookResult.contents[0].text : "")
-        .toContain("Investigation boundary");
+      const runbookContent = runbookResult.contents.at(0);
+      if (!runbookContent || !("text" in runbookContent)) {
+        throw new Error("Service runbook did not return a text resource.");
+      }
+      expect(runbookContent.text).toContain("Investigation boundary");
 
       const promptResult = await client.getPrompt({
         name: "incident_triage",
         arguments: { serviceId: "payments-api" }
       });
-      expect(promptResult.messages[0]?.content).toMatchObject({
-        type: "text"
-      });
+      const promptContent = promptResult.messages.at(0)?.content;
+      expect(promptContent).toMatchObject({ type: "text" });
       expect(
-        promptResult.messages[0]?.content.type === "text"
-          ? promptResult.messages[0].content.text
-          : ""
+        promptContent?.type === "text" ? promptContent.text : ""
       ).toContain("Temporal proximity");
     } finally {
       await client.close();
