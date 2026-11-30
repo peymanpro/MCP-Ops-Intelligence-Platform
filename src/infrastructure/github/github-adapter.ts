@@ -1,7 +1,9 @@
 import type {
   GitHubChangesQuery,
   GitHubChangesResult,
-  GitHubGateway
+  GitHubGateway,
+  GitHubWorkflowRunsQuery,
+  GitHubWorkflowRunsResult
 } from "../../application/ports.js";
 import type { Evidence } from "../../domain/evidence.js";
 import type { ServiceDefinition } from "../../domain/service.js";
@@ -9,7 +11,8 @@ import { TtlCache } from "../cache/ttl-cache.js";
 import { HttpRequestError, JsonHttpClient } from "../http/json-http-client.js";
 import {
   GitHubCommitsSchema,
-  GitHubReleasesSchema
+  GitHubReleasesSchema,
+  GitHubWorkflowRunsEnvelopeSchema
 } from "./github.schemas.js";
 
 const GITHUB_API = "https://api.github.com";
@@ -43,10 +46,16 @@ function truncate(value: string | null | undefined, maxLength: number): string |
 
 function withinWindow(
   eventAt: string,
-  query: GitHubChangesQuery
+  query: { readonly from: string; readonly to: string }
 ): boolean {
   const time = Date.parse(eventAt);
   return time >= Date.parse(query.from) && time <= Date.parse(query.to);
+}
+
+function githubRepositoryBase(service: ServiceDefinition): string {
+  return GITHUB_API + "/repos/" +
+    encodeURIComponent(service.github.owner) + "/" +
+    encodeURIComponent(service.github.repo);
 }
 
 export class GitHubAdapter implements GitHubGateway {
@@ -59,9 +68,7 @@ export class GitHubAdapter implements GitHubGateway {
     service: ServiceDefinition,
     query: GitHubChangesQuery
   ): Promise<GitHubChangesResult> {
-    const base = GITHUB_API + "/repos/" +
-      encodeURIComponent(service.github.owner) + "/" +
-      encodeURIComponent(service.github.repo);
+    const base = githubRepositoryBase(service);
 
     const releasesUrl = new URL(base + "/releases");
     releasesUrl.searchParams.set("per_page", "100");
@@ -191,5 +198,94 @@ export class GitHubAdapter implements GitHubGateway {
       sourceState,
       limitations: [...new Set(limitations)]
     };
+  }
+
+  async getRecentWorkflowRuns(
+    service: ServiceDefinition,
+    query: GitHubWorkflowRunsQuery
+  ): Promise<GitHubWorkflowRunsResult> {
+    const url = new URL(githubRepositoryBase(service) + "/actions/runs");
+    url.searchParams.set("per_page", "100");
+    url.searchParams.set("created", query.from + ".." + query.to);
+
+    try {
+      const raw = await this.cache.getOrLoad(
+        url.toString(),
+        GITHUB_CACHE_TTL_MS,
+        () => this.http.getJson(url.toString(), GITHUB_HEADERS)
+      );
+      const parsed = GitHubWorkflowRunsEnvelopeSchema.safeParse(raw);
+
+      if (!parsed.success) {
+        return {
+          workflowRuns: [],
+          totalCount: 0,
+          sourceState: "unavailable",
+          limitations: [
+            "GitHub Actions workflow runs response did not match the expected schema."
+          ]
+        };
+      }
+
+      const limitations: string[] = [];
+      const workflowRuns = parsed.data.workflow_runs.flatMap((run) => {
+        const createdAt = normalizeTimestamp(run.created_at);
+        const updatedAt = normalizeTimestamp(run.updated_at);
+
+        if (!createdAt || !updatedAt) {
+          limitations.push(
+            "A GitHub Actions workflow run with invalid timestamps was omitted."
+          );
+          return [];
+        }
+        if (!withinWindow(createdAt, query)) return [];
+
+        const name =
+          truncate(run.name, 180) ??
+          truncate(run.display_title, 180) ??
+          truncate(run.path?.split("/").at(-1), 180) ??
+          "Workflow run " + run.id;
+
+        return [{
+          runId: run.id,
+          name,
+          event: run.event,
+          status: run.status,
+          conclusion: run.conclusion ?? null,
+          headBranch: run.head_branch ?? null,
+          headSha: run.head_sha,
+          createdAt,
+          updatedAt,
+          url: run.html_url
+        }];
+      });
+
+      workflowRuns.sort(
+        (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt)
+      );
+
+      if (parsed.data.workflow_runs.length === 100) {
+        limitations.push(
+          "Only the first 100 matching GitHub Actions workflow runs were inspected."
+        );
+      }
+
+      return {
+        workflowRuns: workflowRuns.slice(0, query.limit),
+        totalCount: parsed.data.total_count,
+        sourceState: "available",
+        limitations: [...new Set(limitations)]
+      };
+    } catch (error) {
+      return {
+        workflowRuns: [],
+        totalCount: 0,
+        sourceState: "unavailable",
+        limitations: [
+          "GitHub Actions workflow runs request failed (" +
+          errorLabel(error) + ")."
+        ]
+      };
+    }
   }
 }

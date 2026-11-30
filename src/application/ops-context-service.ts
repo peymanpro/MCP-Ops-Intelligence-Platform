@@ -4,17 +4,20 @@ import type { ServiceCatalog, ServiceDefinition } from "../domain/service.js";
 import type {
   GitHubChangesResult,
   GitHubGateway,
+  GitHubWorkflowRunsResult,
   StatusPageGateway
 } from "./ports.js";
 import type {
   EvidenceDto,
   IncidentBriefOutput,
   RecentChangesOutput,
+  RecentWorkflowRunsOutput,
   ServiceHealthOutput
 } from "./schemas.js";
 import {
   IncidentBriefOutputSchema,
   RecentChangesOutputSchema,
+  RecentWorkflowRunsOutputSchema,
   ServiceHealthOutputSchema
 } from "./schemas.js";
 
@@ -174,6 +177,26 @@ export class OpsContextService {
     }
   }
 
+  private async collectWorkflowRuns(
+    service: ServiceDefinition,
+    query: {
+      from: string;
+      to: string;
+      limit: number;
+    }
+  ): Promise<GitHubWorkflowRunsResult> {
+    try {
+      return await this.github.getRecentWorkflowRuns(service, query);
+    } catch (error) {
+      return {
+        workflowRuns: [],
+        totalCount: 0,
+        sourceState: "unavailable",
+        limitations: [providerFailure("GitHub Actions", error)]
+      };
+    }
+  }
+
   async getServiceHealth(serviceId: string): Promise<ServiceHealthOutput> {
     const service = this.requireService(serviceId);
     const observedAt = this.clock().toISOString();
@@ -198,6 +221,30 @@ export class OpsContextService {
       serviceId: service.id,
       range,
       changes: sortEvidence(result.changes),
+      sourceState: result.sourceState,
+      generatedAt: now.toISOString(),
+      limitations: [...result.limitations]
+    });
+  }
+
+  async getRecentWorkflowRuns(
+    serviceId: string,
+    lookbackHours = 24,
+    limit = 10
+  ): Promise<RecentWorkflowRunsOutput> {
+    const service = this.requireService(serviceId);
+    const now = this.clock();
+    const range = calculateWindow(lookbackHours, now);
+    const result = await this.collectWorkflowRuns(service, {
+      ...range,
+      limit
+    });
+
+    return RecentWorkflowRunsOutputSchema.parse({
+      serviceId: service.id,
+      range,
+      workflowRuns: [...result.workflowRuns],
+      totalCount: result.totalCount,
       sourceState: result.sourceState,
       generatedAt: now.toISOString(),
       limitations: [...result.limitations]

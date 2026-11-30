@@ -72,6 +72,12 @@ describe("OpsContextService", () => {
         ],
         sourceState: "partial",
         limitations: ["GitHub releases request failed (HttpRequestError)."]
+      }),
+      getRecentWorkflowRuns: async () => ({
+        workflowRuns: [],
+        totalCount: 0,
+        sourceState: "available",
+        limitations: []
       })
     };
     const application = new OpsContextService(
@@ -111,6 +117,12 @@ describe("OpsContextService", () => {
         changes: [],
         sourceState: "unavailable",
         limitations: []
+      }),
+      getRecentWorkflowRuns: async () => ({
+        workflowRuns: [],
+        totalCount: 0,
+        sourceState: "unavailable",
+        limitations: []
       })
     };
     const application = new OpsContextService(
@@ -128,4 +140,57 @@ describe("OpsContextService", () => {
       "Statuspage request failed (Error)."
     ]);
   });
+
+  it("returns recent workflow runs with source status and generated time", async () => {
+    const statusPage: StatusPageGateway = {
+      getServiceHealth: async () => healthFixture()
+    };
+    const github: GitHubGateway = {
+      getRecentChanges: async () => ({
+        changes: [],
+        sourceState: "available",
+        limitations: []
+      }),
+      getRecentWorkflowRuns: async (_service, query) => ({
+        workflowRuns: [
+          {
+            runId: 7,
+            name: "CI",
+            event: "push",
+            status: "completed",
+            conclusion: "success",
+            headBranch: "main",
+            headSha: "abc123",
+            createdAt: query.from,
+            updatedAt: query.to,
+            url: "https://github.com/example-org/payments-api/actions/runs/7"
+          }
+        ],
+        totalCount: 1,
+        sourceState: "available",
+        limitations: []
+      })
+    };
+    const application = new OpsContextService(
+      catalog,
+      statusPage,
+      github,
+      () => new Date(observedAt)
+    );
+
+    const result = await application.getRecentWorkflowRuns("payments-api");
+
+    expect(result).toMatchObject({
+      serviceId: "payments-api",
+      range: {
+        from: "2026-11-29T12:00:00.000Z",
+        to: observedAt
+      },
+      totalCount: 1,
+      sourceState: "available",
+      generatedAt: observedAt,
+      workflowRuns: [{ runId: 7, conclusion: "success" }]
+    });
+  });
+
 });
