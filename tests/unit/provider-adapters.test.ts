@@ -302,8 +302,8 @@ describe("GitHubAdapter", () => {
   });
 
   it("reports unavailable when both endpoint responses violate their expected schemas", async () => {
-    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
-      jsonResponse({ unexpected: true })
+    const fetchImpl = vi.fn<typeof fetch>().mockImplementation(
+      async () => jsonResponse({ unexpected: true })
     );
     const adapter = new GitHubAdapter(
       new JsonHttpClient({ fetchImpl }),
