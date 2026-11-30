@@ -1,4 +1,5 @@
-import { Injectable, Logger, NestMiddleware } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
+import type { NestMiddleware } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 
 type RequestLike = { method: string; originalUrl?: string; url?: string; actorId?: string; params?: { name?: string } };
