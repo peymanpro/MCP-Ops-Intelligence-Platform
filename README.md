@@ -18,24 +18,24 @@ It does **not** diagnose an incident or establish causation. It returns traceabl
 
 | Tool | Purpose |
 | --- | --- |
-| \`get_service_health\` | Read the configured service's public Statuspage status, components, and unresolved incidents. |
-| \`get_recent_changes\` | Read recent published GitHub releases and commits for the configured repository. |
-| \`build_incident_brief\` | Combine both providers into a time-bounded evidence brief. |
+| `get_service_health` | Read the configured service's public Statuspage status, components, and unresolved incidents. |
+| `get_recent_changes` | Read recent published GitHub releases and commits for the configured repository. |
+| `build_incident_brief` | Combine both providers into a time-bounded evidence brief. |
 
-All tools are read-only and accept a configured \`serviceId\`, never an arbitrary URL.
+All tools are read-only and accept a configured `serviceId`, never an arbitrary URL.
 
 ### Resources
 
 | URI | Purpose |
 | --- | --- |
-| \`opscontext://catalog/services\` | Enumerate configured services and available providers. |
-| \`opscontext://runbooks/{serviceId}\` | Read the runbook associated with a configured service. |
+| `opscontext://catalog/services` | Enumerate configured services and available providers. |
+| `opscontext://runbooks/{serviceId}` | Read the runbook associated with a configured service. |
 
 ### Prompt
 
 | Prompt | Purpose |
 | --- | --- |
-| \`incident_triage\` | Guide the host model through an evidence-based investigation. |
+| `incident_triage` | Guide the host model through an evidence-based investigation. |
 
 The prompt does not execute tools itself. The MCP host and model decide when to read resources and call tools.
 
@@ -100,38 +100,59 @@ Requirements: Node.js 20 or newer and pnpm 10.
 
 1. Install dependencies:
 
-   \`pnpm install\`
+   `pnpm install`
 
-2. Copy the example registry:
+2. Choose a service registry:
 
-   \`cp config/services.example.json config/services.json\`
+   **Run the public demo** (no API keys required):
 
-3. Edit \`config/services.json\` and set a public Statuspage base URL and a public GitHub repository for each service. Statuspage base URLs must be HTTPS origins. The model never supplies these URLs.
+   `cp config/services.demo.json config/services.json`
 
-4. Start the server:
+   The demo reads GitHub's public Statuspage feed and the public `github/docs` repository. It includes a dedicated runbook that explains the limits of this example.
 
-   \`pnpm dev\`
+   **Configure your own service:**
+
+   `cp config/services.example.json config/services.json`
+
+   Edit `config/services.json` and set a public Statuspage base URL and a public GitHub repository for each service. Statuspage base URLs must be HTTPS origins. The model never supplies these URLs.
+
+3. Start the server:
+
+   `pnpm dev`
 
 For a compiled run:
 
-- \`pnpm build\`
-- \`pnpm start\`
+- `pnpm build`
+- `pnpm start`
 
 The stdio transport reserves stdout for MCP messages. Startup diagnostics are written to stderr.
+
+### Try it with MCP Inspector
+
+With the demo registry copied to `config/services.json`, run:
+
+```bash
+pnpm inspect
+```
+
+This launches the official MCP Inspector, starts OpsContext over stdio, and opens a local browser UI. Select a tool and use `github-platform` as its `serviceId` to inspect the public demo data.
+
+The Inspector currently requires Node.js 22.23.4+, 24.22.1+, or 26.12.1+. The OpsContext server itself supports Node.js 20+ when run without the Inspector.
 
 ### Environment variables
 
 | Variable | Description |
 | --- | --- |
-| \`OPSCONTEXT_CONFIG_PATH\` | Optional path to the service registry JSON file. |
-| \`OPSCONTEXT_RUNBOOKS_PATH\` | Optional path to the runbooks directory. |
+| `OPSCONTEXT_CONFIG_PATH` | Optional path to the service registry JSON file. |
+| `OPSCONTEXT_RUNBOOKS_PATH` | Optional path to the runbooks directory. |
 
 ## Development commands
 
-- \`pnpm typecheck\` — TypeScript validation.
-- \`pnpm test\` — unit and MCP protocol integration tests.
-- \`pnpm build\` — compile the server into \`dist/\`.
-- \`pnpm check\` — run typecheck, tests, and build.
+- `pnpm typecheck` — TypeScript validation.
+- `pnpm test` — unit and MCP protocol integration tests.
+- `pnpm build` — compile the server into `dist/`.
+- `pnpm check` — run typecheck, tests, and build.
+- `pnpm inspect` — launch the MCP Inspector with the local stdio server.
 
 ## Security boundaries
 
@@ -146,10 +167,10 @@ The stdio transport reserves stdout for MCP messages. Startup diagnostics are wr
 
 Each evidence item records:
 
-- \`eventAt\` — the provider-reported event timestamp.
-- \`observedAt\` — when OpsContext received the information.
-- \`source\` and \`kind\` — where the information came from and what it describes.
-- \`url\` — a source link for verification.
+- `eventAt` — the provider-reported event timestamp.
+- `observedAt` — when OpsContext received the information.
+- `source` and `kind` — where the information came from and what it describes.
+- `url` — a source link for verification.
 
 A repository commit does not prove that the commit was deployed. Timestamp proximity does not establish causation. The incident brief reports evidence and limitations; it does not invent a root cause.
 

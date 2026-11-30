@@ -1,8 +1,11 @@
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import { ServiceNotFoundError } from "../../src/application/ops-context-service.js";
 import {
-  createServiceRegistry
+  createServiceRegistry,
+  loadServiceRegistry
 } from "../../src/infrastructure/registry/service-registry.js";
 import { ServiceRegistryConfigSchema } from "../../src/infrastructure/registry/service-registry.schema.js";
 
@@ -99,6 +102,21 @@ describe("service registry", () => {
     const registry = createServiceRegistry(validConfig);
 
     expect(registry.getById("unknown-service")).toBeUndefined();
+  });
+
+  it("loads the bundled public demo registry", async () => {
+    const configPath = fileURLToPath(
+      new URL("../../config/services.demo.json", import.meta.url)
+    );
+    const registry = await loadServiceRegistry(configPath);
+    const service = registry.getById("github-platform");
+
+    expect(service).toMatchObject({
+      name: "GitHub Platform",
+      statusPage: { baseUrl: "https://www.githubstatus.com" },
+      github: { owner: "github", repo: "docs" },
+      runbookPath: "github-platform.md"
+    });
   });
 
   it("exposes a typed not-found error for application use", () => {
