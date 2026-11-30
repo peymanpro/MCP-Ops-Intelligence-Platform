@@ -1,0 +1,17 @@
+{
+  "services": [
+    {
+      "id": "github-platform",
+      "name": "GitHub Platform",
+      "description": "Public GitHub service status and GitHub Docs repository activity for an incident-triage demonstration.",
+      "statusPage": {
+        "baseUrl": "https://www.githubstatus.com"
+      },
+      "github": {
+        "owner": "github",
+        "repo": "docs"
+      },
+      "runbookPath": "github-platform.md"
+    }
+  ]
+}
