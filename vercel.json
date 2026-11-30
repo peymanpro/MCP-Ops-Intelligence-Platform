@@ -9,5 +9,6 @@
       ],
       "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
     }
-  }
+  },
+  "installCommand": "corepack enable && corepack prepare pnpm@10 --activate && pnpm install --no-frozen-lockfile"
 }
