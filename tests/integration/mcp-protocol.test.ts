@@ -131,7 +131,7 @@ describe("OpsContext MCP protocol", () => {
       const promptContent = promptResult.messages.at(0)?.content;
       expect(promptContent).toMatchObject({ type: "text" });
       expect(
-        promptContent?.type === "text" ? promptContent.text : ""
+        promptContent?.type === "text" ? promptContent.text.toLowerCase() : ""
       ).toContain("Temporal proximity");
     } finally {
       await client.close();
