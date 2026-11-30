@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { IncidentBriefOutput } from "../../../../servers/opscontext-mcp-server/src/application/schemas.js";
+import type { IncidentBriefOutput } from "../../../servers/opscontext-mcp-server/src/application/schemas.js";
 import { IncidentIntelligenceService } from "../src/incident-intelligence/incident-intelligence.service.js";
 
 const evidenceId = "statuspage:incident:inc-1";
