@@ -2,14 +2,49 @@ import * as z from "zod/v4";
 
 import { SERVICE_ID_PATTERN } from "../../domain/service.js";
 
-const StatusPageSubdomainSchema = z
-  .string()
-  .min(1)
-  .max(63)
-  .regex(
-    /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/,
-    "Expected a Statuspage subdomain"
-  );
+const StatusPageBaseUrlSchema = z
+  .url()
+  .superRefine((value, context) => {
+    const parsed = new URL(value);
+    const hostname = parsed.hostname.toLowerCase();
+    const isIpv4Literal = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname);
+    const isLocalHostname =
+      hostname === "localhost" ||
+      hostname.endsWith(".localhost") ||
+      hostname.endsWith(".local");
+
+    if (parsed.protocol !== "https:") {
+      context.addIssue({
+        code: "custom",
+        message: "Statuspage baseUrl must use HTTPS"
+      });
+    }
+
+    if (parsed.username || parsed.password) {
+      context.addIssue({
+        code: "custom",
+        message: "Statuspage baseUrl must not include credentials"
+      });
+    }
+
+    if (
+      parsed.pathname !== "/" ||
+      parsed.search.length > 0 ||
+      parsed.hash.length > 0
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Statuspage baseUrl must be an origin without path, query, or fragment"
+      });
+    }
+
+    if (isIpv4Literal || hostname.includes(":") || isLocalHostname) {
+      context.addIssue({
+        code: "custom",
+        message: "Statuspage baseUrl must use a public DNS hostname"
+      });
+    }
+  });
 
 const GitHubOwnerSchema = z
   .string()
@@ -37,7 +72,7 @@ export const ServiceDefinitionSchema = z
     description: z.string().trim().max(500),
     statusPage: z
       .object({
-        subdomain: StatusPageSubdomainSchema
+        baseUrl: StatusPageBaseUrlSchema
       })
       .strict(),
     github: z
@@ -63,7 +98,7 @@ export const ServiceRegistryConfigSchema = z
         context.addIssue({
           code: "custom",
           path: ["services", index, "id"],
-          message: `Duplicate service id: ${service.id}`
+          message: "Duplicate service id: " + service.id
         });
       }
 

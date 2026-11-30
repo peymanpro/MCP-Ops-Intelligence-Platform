@@ -4,5 +4,6 @@ coverage/
 .env
 .env.*
 !.env.example
+config/services.json
 .DS_Store
 *.log
