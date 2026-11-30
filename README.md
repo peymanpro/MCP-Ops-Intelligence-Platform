@@ -1,10 +1,12 @@
 # OpsContext MCP Server
 
+[![CI](https://github.com/peymanpro/OpsContext-MCP-Server/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/peymanpro/OpsContext-MCP-Server/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 An evidence-first MCP server for operational incident triage.
 
 OpsContext combines public service-status information, GitHub repository activity, and GitHub Actions workflow outcomes, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
 
-**Project status:** Early development. The initial server supports stdio and includes four tools, two resources, and one prompt.
+**Project status:** Public preview. The initial implementation is complete and ready for hands-on evaluation. The server exposes four tools, two resources, and one prompt over MCP stdio.
 
 ## Why OpsContext?
 
