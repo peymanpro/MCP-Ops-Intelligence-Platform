@@ -1,6 +1,8 @@
-import { Client } from "@modelcontextprotocol/client";
+import {
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 
 export interface McpClientIdentity {
   name: string;
@@ -49,15 +51,18 @@ export async function connectToMcpServer(
           options.url instanceof URL ? options.url : new URL(options.url),
         );
 
+  const terminateSession =
+    options.transport === "http"
+      ? () => transport.terminateSession()
+      : async () => undefined;
+
   await client.connect(transport);
 
   return {
     client,
     async close() {
       try {
-        if (options.transport === "http") {
-          await transport.terminateSession();
-        }
+        await terminateSession();
       } finally {
         await client.close();
       }
