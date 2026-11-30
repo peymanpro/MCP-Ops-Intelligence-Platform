@@ -2,11 +2,18 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
-    "rootDir": "src",
-    "outDir": "dist",
+    "rootDir": "servers/opscontext-mcp-server/src",
+    "outDir": "servers/opscontext-mcp-server/dist",
     "declaration": true,
     "sourceMap": true
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "coverage", "tests"]
+  "include": [
+    "servers/opscontext-mcp-server/src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/dist",
+    "**/coverage",
+    "**/tests"
+  ]
 }

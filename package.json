@@ -7,14 +7,14 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "tsx src/index.ts",
-    "inspect": "npx -y @modelcontextprotocol/inspector pnpm dev",
-    "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "check": "pnpm typecheck && pnpm test && pnpm build"
+    "dev": "pnpm --filter @opscontext/mcp-server dev",
+    "inspect": "pnpm --filter @opscontext/mcp-server inspect",
+    "build": "pnpm --filter @opscontext/mcp-server build",
+    "start": "pnpm --filter @opscontext/mcp-server start",
+    "typecheck": "pnpm --filter @opscontext/mcp-server typecheck",
+    "test": "pnpm --filter @opscontext/mcp-server test",
+    "test:watch": "pnpm --filter @opscontext/mcp-server test:watch",
+    "check": "pnpm --filter @opscontext/mcp-server check"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
