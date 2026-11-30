@@ -73,7 +73,7 @@ describe("NestJS Host → MCP Server end-to-end", () => {
           else if (value !== undefined) headers.set(key, value);
         }
         const response = await handler.fetch(new Request("http://localhost/mcp", {
-          method: req.method,
+          method: req.method ?? "GET",
           headers,
           ...(chunks.length ? { body: Buffer.concat(chunks) } : {})
         }));
