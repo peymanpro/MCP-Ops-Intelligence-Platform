@@ -4,15 +4,35 @@
   </a>
 </p>
 
-# OpsContext MCP Server
+# OpsContext — Enterprise Operations Intelligence
 
 [![CI](https://github.com/peymanpro/OpsContext-MCP-Server/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/peymanpro/OpsContext-MCP-Server/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-An evidence-first MCP server for operational incident triage, available through local stdio and stateless Streamable HTTP.
+An evidence-first operations intelligence platform, beginning with an MCP server for operational incident triage over local stdio and stateless Streamable HTTP.
 
 OpsContext combines public service-status information, GitHub repository activity, and GitHub Actions workflow outcomes, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
 
 **Project status:** Public preview. The initial implementation includes four tools, two resources, and one prompt. It supports local stdio and a stateless HTTP endpoint for Vercel deployments, with an interactive browser demo.
+
+
+## Monorepo layout
+
+The repository is organized as a pnpm workspace. The current implementation is preserved under `servers/opscontext-mcp-server`; the Host, reusable Client, and Dashboard boundaries are documented and will be implemented incrementally.
+
+```text
+apps/
+  mcp-host/                  # AI orchestration, agents, auth, application API
+dashboard/
+packages/
+  mcp-client/                # Reusable MCP protocol client (next implementation)
+servers/
+  opscontext-mcp-server/     # Existing operational evidence MCP server
+api/                         # Vercel Streamable HTTP deployment adapter
+public/                      # Interactive demo assets
+docs/decisions/              # Architecture Decision Records
+```
+
+The root package coordinates workspace commands; the MCP Server owns its source, tests, configuration, and runbooks. The Vercel adapter remains at the repository root because it is a deployment entrypoint, not a separate business-logic layer.
 
 ## Why OpsContext?
 
@@ -140,15 +160,15 @@ Requirements: Node.js 20 or newer and pnpm 10.
 
    **Run the public demo** (no API keys required):
 
-   `cp config/services.demo.json config/services.json`
+   `cp servers/opscontext-mcp-server/config/services.demo.json servers/opscontext-mcp-server/config/services.json`
 
    The demo reads GitHub's public Statuspage feed and the public `github/docs` repository. It includes a dedicated runbook that explains the limits of this example.
 
    **Configure your own service:**
 
-   `cp config/services.example.json config/services.json`
+   `cp servers/opscontext-mcp-server/config/services.example.json servers/opscontext-mcp-server/config/services.json`
 
-   Edit `config/services.json` and set a public Statuspage base URL and a public GitHub repository for each service. Statuspage base URLs must be HTTPS origins. The model never supplies these URLs.
+   Edit `servers/opscontext-mcp-server/config/services.json` and set a public Statuspage base URL and a public GitHub repository for each service. Statuspage base URLs must be HTTPS origins. The model never supplies these URLs.
 
 3. Start the local stdio server:
 
@@ -163,7 +183,7 @@ The stdio transport reserves stdout for MCP messages. Startup diagnostics are wr
 
 ### Try it with MCP Inspector
 
-With the demo registry copied to `config/services.json`, run:
+With the demo registry copied to `servers/opscontext-mcp-server/config/services.json`, run:
 
 ```bash
 pnpm inspect
@@ -197,7 +217,7 @@ The Vercel Function defaults to the public demo registry. Use operator-controlle
 
 - `pnpm typecheck` — TypeScript validation, including the Vercel API entrypoint.
 - `pnpm test` — unit, stdio protocol, and remote HTTP protocol tests.
-- `pnpm build` — compile the local stdio server into `dist/`.
+- `pnpm build` — compile the MCP server into `servers/opscontext-mcp-server/dist/`.
 - `pnpm check` — run typecheck, tests, and build.
 - `pnpm inspect` — launch the MCP Inspector with the local stdio server.
 
