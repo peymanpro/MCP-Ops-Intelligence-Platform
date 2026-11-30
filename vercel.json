@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/mcp.ts": {
+      "maxDuration": 30,
+      "regions": ["fra1"],
+      "includeFiles": ["config/services.demo.json", "runbooks/**"]
+    }
+  }
+}
