@@ -24,7 +24,14 @@ pnpm --filter @opscontext/mcp-host dev
 - `GET /health` — public process health.
 - `GET /mcp/tools` — authenticated tool discovery.
 - `POST /mcp/tools/:name/call` — authenticated, allowlisted tool invocation with JSON body `{"arguments":{}}`.
+- `POST /incidents/analyze` — authenticated LLM-assisted analysis. Body: `{"serviceId":"payments-api","lookbackHours":24}`. Requires `build_incident_brief` in the tool allowlist and returns both the source evidence brief and its analysis.
+
+### LLM provider configuration
+
+Set `OPSCONTEXT_LLM_BASE_URL` to an OpenAI-compatible API base URL (for example, `https://api.openai.com/v1`) and `OPSCONTEXT_LLM_MODEL` to the provider model identifier. `OPSCONTEXT_LLM_API_KEY` is optional for local providers and must be stored as a server-side secret when used. `OPSCONTEXT_LLM_TIMEOUT_MS` defaults to `20000` and accepts values from `1000` to `60000`.
+
+The analysis validates its output schema and rejects any finding or action that cites an evidence ID absent from the collected brief. This is a traceability control, not a mathematical guarantee that every natural-language statement is true; clients should retain the returned evidence and limitations.
 
 Missing auth configuration fails closed. The in-memory rate limiter is single-process only; see [the security baseline](../../docs/security/host-security.md) before deploying multiple Host instances.
 
-This vertical slice proves the Host → MCP Client → MCP Server boundary before adding LLM orchestration.
+The Host orchestrates evidence collection and LLM analysis server-side; provider credentials are never returned to browser clients.
