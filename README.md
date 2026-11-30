@@ -18,8 +18,8 @@ It does **not** diagnose an incident or establish causation. It returns traceabl
 
 The public demo uses a configured GitHub Platform example and public upstream data; no API keys are required.
 
-- **Interactive demo:** available at the project’s Vercel deployment once deployed.
-- **Remote MCP endpoint:** `/api/mcp` on that same deployment.
+- **Interactive demo:** [opscontext-mcp-server.vercel.app](https://opscontext-mcp-server.vercel.app/)
+- **Remote MCP endpoint:** [https://opscontext-mcp-server.vercel.app/api/mcp](https://opscontext-mcp-server.vercel.app/api/mcp)
 - **Transport:** stateless Streamable HTTP, compatible with MCP clients that support HTTP transport.
 
 To connect an MCP client, use the deployed endpoint as its remote server URL:
@@ -28,7 +28,7 @@ To connect an MCP client, use the deployed endpoint as its remote server URL:
 {
   "mcpServers": {
     "opscontext": {
-      "url": "https://<your-vercel-deployment>/api/mcp"
+      "url": "https://opscontext-mcp-server.vercel.app/api/mcp"
     }
   }
 }
