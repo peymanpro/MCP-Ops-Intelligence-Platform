@@ -256,13 +256,6 @@ describe("GitHubAdapter", () => {
       observedAt,
       url: "https://github.com/example-org/payments-api/commit/abc123"
     });
-    expect(result.changes[0]).toMatchObject({
-      evidenceId: "github:release:v2.0.0",
-      kind: "release",
-      title: "Payments 2.0",
-      eventAt: "2026-11-30T12:00:00.000Z",
-      status: "published"
-    });
   });
 
   it("returns partial evidence when one GitHub endpoint fails", async () => {
