@@ -5,8 +5,10 @@ import {
   BuildIncidentBriefInputSchema,
   IncidentBriefOutputSchema,
   GetRecentChangesInputSchema,
+  GetRecentWorkflowRunsInputSchema,
   GetServiceHealthInputSchema,
   RecentChangesOutputSchema,
+  RecentWorkflowRunsOutputSchema,
   ServiceHealthOutputSchema
 } from "../application/schemas.js";
 
@@ -66,6 +68,34 @@ export function registerOpsContextTools(
     },
     async ({ serviceId, lookbackHours, limit }) => {
       const output = await application.getRecentChanges(
+        serviceId,
+        lookbackHours,
+        limit
+      );
+      return {
+        ...textResult(output),
+        structuredContent: output
+      };
+    }
+  );
+
+  server.registerTool(
+    "get_recent_workflow_runs",
+    {
+      title: "Get recent GitHub Actions runs",
+      description:
+        "Retrieve recent workflow execution status and conclusions for the configured public GitHub repository. A workflow run is CI evidence, not proof of deployment.",
+      inputSchema: GetRecentWorkflowRunsInputSchema,
+      outputSchema: RecentWorkflowRunsOutputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
+    async ({ serviceId, lookbackHours, limit }) => {
+      const output = await application.getRecentWorkflowRuns(
         serviceId,
         lookbackHours,
         limit
