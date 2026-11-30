@@ -1,4 +1,5 @@
-import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
+import { Module } from "@nestjs/common";
+import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
 import { AppController } from "./app.controller.js";
 import { McpService } from "./mcp.service.js";
 import { ApiKeyGuard } from "./security/api-key.guard.js";
