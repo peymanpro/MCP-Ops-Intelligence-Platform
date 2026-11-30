@@ -23,6 +23,7 @@ import {
 
 const CAUSALITY_LIMITATIONS = [
   "Repository activity does not prove deployment.",
+  "CI workflow results do not prove deployment or production impact.",
   "Temporal proximity does not establish causation."
 ] as const;
 
@@ -52,13 +53,16 @@ function calculateWindow(lookbackHours: number, now: Date) {
 
 function completeness(
   statuspage: ProviderState,
-  github: ProviderState
+  github: ProviderState,
+  githubActions: ProviderState
 ): DataCompleteness {
-  if (statuspage === "unavailable" && github === "unavailable") {
+  const states = [statuspage, github, githubActions];
+
+  if (states.every((state) => state === "unavailable")) {
     return "unavailable";
   }
 
-  if (statuspage === "available" && github === "available") {
+  if (states.every((state) => state === "available")) {
     return "complete";
   }
 
@@ -98,6 +102,28 @@ function toStatusPageEvidence(
   );
 
   return [...incidentEvidence, ...componentEvidence];
+}
+
+function toWorkflowRunEvidence(
+  workflowRuns: RecentWorkflowRunsOutput["workflowRuns"],
+  observedAt: string
+): Evidence[] {
+  return workflowRuns.map((run) => ({
+    evidenceId: "github-actions:run:" + run.runId,
+    source: "github_actions",
+    kind: "workflow_run",
+    title: run.name,
+    summary: [
+      "Event: " + run.event,
+      "Branch: " + (run.headBranch ?? "unknown"),
+      "Conclusion: " + (run.conclusion ?? "not completed"),
+      "Commit: " + run.headSha
+    ].join("; "),
+    eventAt: run.createdAt,
+    observedAt,
+    url: run.url,
+    status: run.conclusion ?? run.status
+  }));
 }
 
 function sortEvidence(items: readonly Evidence[]): EvidenceDto[] {
@@ -254,25 +280,46 @@ export class OpsContextService {
   async buildIncidentBrief(
     serviceId: string,
     lookbackHours = 24,
-    maxChanges = 10
+    maxChanges = 10,
+    maxWorkflowRuns = 10
   ): Promise<IncidentBriefOutput> {
     const service = this.requireService(serviceId);
     const now = this.clock();
     const generatedAt = now.toISOString();
     const window = calculateWindow(lookbackHours, now);
 
-    const [health, changes] = await Promise.all([
+    const [health, changes, workflowRunsResult] = await Promise.all([
       this.collectHealth(service, generatedAt),
       this.collectChanges(service, {
         ...window,
         limit: maxChanges,
         observedAt: generatedAt
+      }),
+      this.collectWorkflowRuns(service, {
+        ...window,
+        limit: maxWorkflowRuns
       })
     ]);
 
+    const workflowRunsOutput = RecentWorkflowRunsOutputSchema.parse({
+      serviceId: service.id,
+      range: window,
+      workflowRuns: [...workflowRunsResult.workflowRuns],
+      totalCount: workflowRunsResult.totalCount,
+      sourceState: workflowRunsResult.sourceState,
+      generatedAt,
+      limitations: [...workflowRunsResult.limitations]
+    });
+
+    const workflowEvidence = toWorkflowRunEvidence(
+      workflowRunsOutput.workflowRuns,
+      generatedAt
+    );
+
     const evidence = sortEvidence([
       ...toStatusPageEvidence(service, health),
-      ...changes.changes
+      ...changes.changes,
+      ...workflowEvidence
     ]);
 
     const signals: IncidentBriefOutput["signals"] = [];
@@ -303,9 +350,20 @@ export class OpsContextService {
       });
     }
 
+    const workflowEvidenceIds = workflowEvidence.map(
+      (item) => item.evidenceId
+    );
+    if (workflowEvidenceIds.length > 0) {
+      signals.push({
+        kind: "workflow_run",
+        evidenceIds: workflowEvidenceIds
+      });
+    }
+
     const limitations = [
       ...health.limitations,
       ...changes.limitations,
+      ...workflowRunsResult.limitations,
       ...CAUSALITY_LIMITATIONS
     ];
 
@@ -315,12 +373,16 @@ export class OpsContextService {
       window: { ...window, lookbackHours },
       dataCompleteness: completeness(
         health.sourceState,
-        changes.sourceState
+        changes.sourceState,
+        workflowRunsResult.sourceState
       ),
       sourceStatus: {
         statuspage: health.sourceState,
-        github: changes.sourceState
+        github: changes.sourceState,
+        githubActions: workflowRunsResult.sourceState
       },
+      workflowRuns: workflowRunsOutput.workflowRuns,
+      workflowRunsTotalCount: workflowRunsOutput.totalCount,
       evidence,
       signals,
       interpretationBoundary: "temporal_context_only" as const,

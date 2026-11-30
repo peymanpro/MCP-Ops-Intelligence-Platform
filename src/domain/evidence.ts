@@ -1,4 +1,8 @@
-export const EVIDENCE_SOURCES = ["statuspage", "github"] as const;
+export const EVIDENCE_SOURCES = [
+  "statuspage",
+  "github",
+  "github_actions"
+] as const;
 
 export type EvidenceSource = (typeof EVIDENCE_SOURCES)[number];
 
@@ -6,7 +10,8 @@ export const EVIDENCE_KINDS = [
   "incident",
   "component",
   "release",
-  "commit"
+  "commit",
+  "workflow_run"
 ] as const;
 
 export type EvidenceKind = (typeof EVIDENCE_KINDS)[number];
