@@ -39,22 +39,24 @@ export async function connectToMcpServer(
 ): Promise<McpConnection> {
   const client = new Client(identity);
 
-  const transport =
-    options.transport === "stdio"
-      ? new StdioClientTransport({
-          command: options.command,
-          args: options.args ?? [],
-          ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
-          ...(options.env === undefined ? {} : { env: options.env }),
-        })
-      : new StreamableHTTPClientTransport(
-          options.url instanceof URL ? options.url : new URL(options.url),
-        );
+  let transport: StdioClientTransport | StreamableHTTPClientTransport;
+  let terminateSession: () => Promise<void>;
 
-  const terminateSession =
-    options.transport === "http"
-      ? () => transport.terminateSession()
-      : async () => undefined;
+  if (options.transport === "stdio") {
+    transport = new StdioClientTransport({
+      command: options.command,
+      args: options.args ?? [],
+      ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
+      ...(options.env === undefined ? {} : { env: options.env }),
+    });
+    terminateSession = async () => undefined;
+  } else {
+    const httpTransport = new StreamableHTTPClientTransport(
+      options.url instanceof URL ? options.url : new URL(options.url),
+    );
+    transport = httpTransport;
+    terminateSession = () => httpTransport.terminateSession();
+  }
 
   try {
     await client.connect(transport);
