@@ -40,7 +40,7 @@ describe("service registry schema", () => {
     const unsafeConfig = {
       services: [
         {
-          ...validConfig.services[0],
+          ...validConfig.services[0]!,
           runbookPath: "../secrets.md"
         }
       ]

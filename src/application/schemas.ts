@@ -6,13 +6,17 @@ import { SERVICE_ID_PATTERN } from "../domain/service.js";
 
 /**
  * Provider timestamps are normalized to UTC ISO-8601 strings by adapters.
- * Date.parse checks that the value is parseable; the suffix enforces UTC output.
+ * The schema requires a full UTC timestamp and rejects unparseable dates.
  */
 export const UtcTimestampSchema = z
   .string()
+  .regex(
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/,
+    "Expected a UTC ISO-8601 timestamp"
+  )
   .refine(
-    (value) => Number.isFinite(Date.parse(value)) && value.endsWith("Z"),
-    "Expected a valid UTC ISO-8601 timestamp ending in Z"
+    (value) => Number.isFinite(Date.parse(value)),
+    "Expected a valid UTC timestamp"
   );
 
 export const ServiceIdSchema = z
@@ -50,7 +54,7 @@ export const EvidenceSchema = z
     summary: z.string().nullable(),
     eventAt: UtcTimestampSchema.nullable(),
     observedAt: UtcTimestampSchema,
-    url: z.url(),
+    url: z.url().refine((value) => value.startsWith("https://")),
     status: z.string().nullable()
   })
   .strict();
@@ -85,7 +89,7 @@ export const ServiceHealthOutputSchema = z
           impact: z.string().nullable(),
           createdAt: UtcTimestampSchema,
           updatedAt: UtcTimestampSchema,
-          url: z.url()
+          url: z.url().refine((value) => value.startsWith("https://"))
         })
         .strict()
     ),

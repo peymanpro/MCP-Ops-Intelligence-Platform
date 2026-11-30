@@ -36,7 +36,9 @@ export function createServiceRegistry(input: unknown): ServiceRegistry {
     })
   );
 
-  const byId = new Map(services.map((service) => [service.id, service]));
+  const byId = new Map(
+    services.map((service) => [service.id, service] as const)
+  );
   const snapshot = Object.freeze([...services]);
 
   return Object.freeze({
