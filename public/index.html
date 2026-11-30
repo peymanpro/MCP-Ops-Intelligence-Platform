@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10131b">
+    <meta name="description" content="Explore OpsContext, an evidence-first MCP server for operational incident triage.">
+    <title>OpsContext — Live MCP Demo</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="OpsContext home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">opscontext</span>
+        <span class="brand-tag">MCP SERVER</span>
+      </a>
+      <div class="topbar-right">
+        <div class="connection-pill" id="connectionPill" role="status" aria-live="polite">
+          <span class="connection-dot"></span>
+          <span id="connectionText">Connecting to MCP</span>
+        </div>
+        <a class="top-link" href="https://github.com/peymanpro/OpsContext-MCP-Server" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> LIVE OPERATIONAL CONTEXT</div>
+          <h1>See the evidence.<br><span>Not a guessed root cause.</span></h1>
+          <p class="hero-lede">OpsContext brings public service health, repository activity, and CI outcomes together through one read-only MCP interface.</p>
+          <div class="hero-facts">
+            <span><i class="fact-icon">↗</i> Evidence-first</span>
+            <span><i class="fact-icon">⌁</i> Read-only sources</span>
+            <span><i class="fact-icon">◈</i> MCP over HTTP</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-outer"></div>
+          <div class="orbit orbit-inner"></div>
+          <div class="orbit-core"><span>OC</span></div>
+          <div class="orbit-node node-status"><span>STATUS</span></div>
+          <div class="orbit-node node-github"><span>GITHUB</span></div>
+          <div class="orbit-node node-ci"><span>CI / CD</span></div>
+          <div class="orbit-caption">ONE EVIDENCE GRAPH</div>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="demo-heading">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> INTERACTIVE PLAYGROUND</div>
+            <h2 id="demo-heading">Operational evidence</h2>
+          </div>
+          <div class="demo-caption"><span class="live-pulse"></span> PUBLIC DEMO DATA</div>
+        </div>
+
+        <div class="workspace">
+          <aside class="control-panel">
+            <div class="panel-topline">
+              <span class="panel-index">01 / QUERY</span>
+              <span class="readonly-badge">READ ONLY</span>
+            </div>
+            <div class="service-block">
+              <label class="field-label" for="serviceId">CONFIGURED SERVICE</label>
+              <div class="service-select">
+                <div class="service-icon" aria-hidden="true">GH</div>
+                <div class="service-copy">
+                  <strong>GitHub Platform</strong>
+                  <span id="serviceId">github-platform</span>
+                </div>
+                <span class="service-chevron" aria-hidden="true">⌄</span>
+              </div>
+              <p class="field-hint">Public GitHub Statuspage + github/docs repository</p>
+            </div>
+
+            <div class="control-divider"></div>
+
+            <div class="field-group">
+              <label class="field-label" for="lookbackHours">LOOKBACK WINDOW</label>
+              <div class="select-wrap">
+                <select id="lookbackHours" name="lookbackHours">
+                  <option value="24">Last 24 hours</option>
+                  <option value="48">Last 48 hours</option>
+                  <option value="72">Last 3 days</option>
+                  <option value="168">Last 7 days</option>
+                </select>
+                <span aria-hidden="true">⌄</span>
+              </div>
+            </div>
+
+            <div class="control-divider"></div>
+
+            <div class="field-label tool-label">CHOOSE AN MCP TOOL</div>
+            <div class="tool-list" role="group" aria-label="MCP tools">
+              <button class="tool-button is-active" data-tool="build_incident_brief" type="button">
+                <span class="tool-symbol symbol-brief">◎</span>
+                <span class="tool-copy"><strong>Incident brief</strong><small>Correlate all evidence</small></span>
+                <span class="tool-arrow">↗</span>
+              </button>
+              <button class="tool-button" data-tool="get_service_health" type="button">
+                <span class="tool-symbol symbol-health">⌁</span>
+                <span class="tool-copy"><strong>Service health</strong><small>Statuspage components</small></span>
+                <span class="tool-arrow">↗</span>
+              </button>
+              <button class="tool-button" data-tool="get_recent_changes" type="button">
+                <span class="tool-symbol symbol-changes">⌘</span>
+                <span class="tool-copy"><strong>Repository changes</strong><small>Releases and commits</small></span>
+                <span class="tool-arrow">↗</span>
+              </button>
+              <button class="tool-button" data-tool="get_recent_workflow_runs" type="button">
+                <span class="tool-symbol symbol-workflows">▤</span>
+                <span class="tool-copy"><strong>Workflow runs</strong><small>GitHub Actions outcomes</small></span>
+                <span class="tool-arrow">↗</span>
+              </button>
+            </div>
+
+            <button class="run-button" id="runButton" type="button" disabled>
+              <span class="run-icon">▶</span>
+              <span id="runButtonText">Connect to run</span>
+              <span class="run-shortcut">↵</span>
+            </button>
+            <p class="panel-footnote">Requests use public upstream APIs. No credentials or write permissions are required.</p>
+          </aside>
+
+          <section class="results-panel" aria-live="polite">
+            <div class="results-header">
+              <div>
+                <div class="panel-index">02 / RESULT</div>
+                <h3 id="resultTitle">Unified incident brief</h3>
+                <p id="resultDescription">A time-bounded view across independent operational sources.</p>
+              </div>
+              <div class="result-meta">
+                <span class="result-format">JSON-RPC</span>
+                <span class="result-protocol">MCP 2025-11-25</span>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <span class="metric-label">COMPLETENESS</span>
+                <strong id="metricCompleteness">—</strong>
+                <span class="metric-note">Provider coverage</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">EVIDENCE</span>
+                <strong id="metricEvidence">—</strong>
+                <span class="metric-note">Traceable records</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">SIGNALS</span>
+                <strong id="metricSignals">—</strong>
+                <span class="metric-note">Evidence groupings</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">WORKFLOW RUNS</span>
+                <strong id="metricRuns">—</strong>
+                <span class="metric-note">GitHub Actions</span>
+              </div>
+            </div>
+
+            <div class="sources-block">
+              <div class="subsection-title"><span>CONNECTED SOURCES</span><span class="subsection-line"></span></div>
+              <div class="source-grid">
+                <div class="source-item">
+                  <span class="source-icon source-status-icon">S</span>
+                  <span class="source-name">Statuspage</span>
+                  <span class="source-state" id="statusStatus">Pending</span>
+                </div>
+                <div class="source-item">
+                  <span class="source-icon source-github-icon">GH</span>
+                  <span class="source-name">GitHub</span>
+                  <span class="source-state" id="githubStatus">Pending</span>
+                </div>
+                <div class="source-item">
+                  <span class="source-icon source-actions-icon">A</span>
+                  <span class="source-name">GitHub Actions</span>
+                  <span class="source-state" id="actionsStatus">Pending</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="output-block">
+              <div class="output-heading">
+                <div class="subsection-title"><span id="outputLabel">EVIDENCE TIMELINE</span><span class="subsection-line"></span></div>
+                <span class="output-count" id="outputCount">Awaiting first query</span>
+              </div>
+              <div class="evidence-list" id="evidenceList">
+                <div class="empty-state" id="emptyState">
+                  <div class="empty-mark">◎</div>
+                  <strong>Your evidence will appear here</strong>
+                  <p>Choose an MCP tool and run the query to inspect live public data.</p>
+                </div>
+              </div>
+            </div>
+
+            <details class="raw-output" id="rawOutput">
+              <summary><span>RAW STRUCTURED RESPONSE</span><span class="raw-chevron">＋</span></summary>
+              <pre id="jsonOutput">No response yet.</pre>
+            </details>
+          </section>
+        </div>
+      </section>
+
+      <section class="principle-strip">
+        <div class="principle-mark">!</div>
+        <div>
+          <strong>Temporal proximity is not causation.</strong>
+          <p>A commit does not prove deployment. A successful CI run does not prove production health. OpsContext reports evidence and its limits.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand"><span class="brand-mark small" aria-hidden="true"><span></span><span></span><span></span></span> OPSCONTEXT <span class="footer-version">v0.1.0 · PUBLIC PREVIEW</span></div>
+      <div class="footer-links">
+        <a href="https://github.com/peymanpro/OpsContext-MCP-Server" target="_blank" rel="noreferrer">Source code ↗</a>
+        <a href="/api/mcp" target="_blank" rel="noreferrer">MCP endpoint ↗</a>
+        <a href="https://github.com/peymanpro/OpsContext-MCP-Server/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+      </div>
+    </footer>
+  </body>
+</html>
