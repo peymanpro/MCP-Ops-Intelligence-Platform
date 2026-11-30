@@ -135,7 +135,7 @@ async function send(
 
   return {
     response,
-    message: parseResponseBody(body, options.id)
+    message: options.id === undefined ? undefined : parseResponseBody(body, options.id)
   };
 }
 
