@@ -91,7 +91,7 @@ describe("NestJS Host → MCP Server end-to-end", () => {
     process.env.OPSCONTEXT_API_KEY = "integration-test-secret-".padEnd(40, "x");
     process.env.OPSCONTEXT_TOOL_ALLOWLIST = "get_service_health";
     process.env.OPSCONTEXT_MCP_SERVER_URL = `http://127.0.0.1:${mcpAddress.port}/mcp`;
-    process.env.PORT = "0";
+    process.env.PORT = "3001";
 
     const host = await NestFactory.create(AppModule, { logger: false });
     await host.listen(0, "127.0.0.1");
