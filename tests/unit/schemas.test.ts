@@ -72,8 +72,18 @@ describe("MCP input schemas", () => {
     ).toEqual({
       serviceId: "payments-api",
       lookbackHours: 24,
-      maxChanges: 10
+      maxChanges: 10,
+      maxWorkflowRuns: 10
     });
+  });
+
+  it("rejects incident brief workflow limits above twenty", () => {
+    expect(
+      BuildIncidentBriefInputSchema.safeParse({
+        serviceId: "payments-api",
+        maxWorkflowRuns: 21
+      }).success
+    ).toBe(false);
   });
 
   it("rejects unexpected tool arguments", () => {
