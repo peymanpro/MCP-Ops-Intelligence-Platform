@@ -50,8 +50,23 @@ function healthFixture(): ServiceHealthOutput {
   };
 }
 
+function successfulWorkflowRun() {
+  return {
+    runId: 7,
+    name: "CI",
+    event: "push",
+    status: "completed",
+    conclusion: "success",
+    headBranch: "main",
+    headSha: "abc123",
+    createdAt: "2026-11-30T11:50:00.000Z",
+    updatedAt: observedAt,
+    url: "https://github.com/example-org/payments-api/actions/runs/7"
+  } as const;
+}
+
 describe("OpsContextService", () => {
-  it("preserves partial provider coverage and exposes evidence boundaries", async () => {
+  it("combines Statuspage, repository, and workflow evidence in one incident brief", async () => {
     const statusPage: StatusPageGateway = {
       getServiceHealth: async () => healthFixture()
     };
@@ -74,8 +89,13 @@ describe("OpsContextService", () => {
         limitations: ["GitHub releases request failed (HttpRequestError)."]
       }),
       getRecentWorkflowRuns: async () => ({
-        workflowRuns: [],
-        totalCount: 0,
+        workflowRuns: [
+          {
+            ...successfulWorkflowRun(),
+            conclusion: "failure"
+          }
+        ],
+        totalCount: 1,
         sourceState: "available",
         limitations: []
       })
@@ -90,23 +110,86 @@ describe("OpsContextService", () => {
     const result = await application.buildIncidentBrief("payments-api");
 
     expect(result.dataCompleteness).toBe("partial");
-    expect(result.sourceStatus.github).toBe("partial");
-    expect(result.evidence).toHaveLength(3);
+    expect(result.sourceStatus).toEqual({
+      statuspage: "available",
+      github: "partial",
+      githubActions: "available"
+    });
+    expect(result.workflowRunsTotalCount).toBe(1);
+    expect(result.workflowRuns).toMatchObject([
+      { runId: 7, status: "completed", conclusion: "failure" }
+    ]);
+    expect(result.evidence).toHaveLength(4);
+    expect(result.evidence).toContainEqual(
+      expect.objectContaining({
+        evidenceId: "github-actions:run:7",
+        source: "github_actions",
+        kind: "workflow_run",
+        title: "CI",
+        status: "failure",
+        eventAt: "2026-11-30T11:50:00.000Z",
+        observedAt
+      })
+    );
     expect(result.signals.map((signal) => signal.kind)).toEqual([
       "active_incident_reported",
       "degraded_component",
-      "repository_change"
+      "repository_change",
+      "workflow_run"
+    ]);
+    expect(result.signals.at(-1)?.evidenceIds).toEqual([
+      "github-actions:run:7"
     ]);
     expect(result.interpretationBoundary).toBe("temporal_context_only");
     expect(result.limitations).toContain(
       "Repository activity does not prove deployment."
     );
     expect(result.limitations).toContain(
+      "CI workflow results do not prove deployment or production impact."
+    );
+    expect(result.limitations).toContain(
       "Temporal proximity does not establish causation."
     );
   });
 
-  it("returns an explicit unavailable status when a provider throws", async () => {
+  it("marks the brief partial when GitHub Actions is unavailable", async () => {
+    const statusPage: StatusPageGateway = {
+      getServiceHealth: async () => healthFixture()
+    };
+    const github: GitHubGateway = {
+      getRecentChanges: async () => ({
+        changes: [],
+        sourceState: "available",
+        limitations: []
+      }),
+      getRecentWorkflowRuns: async () => ({
+        workflowRuns: [],
+        totalCount: 0,
+        sourceState: "unavailable",
+        limitations: [
+          "GitHub Actions workflow runs request failed (HTTP 403)."
+        ]
+      })
+    };
+    const application = new OpsContextService(
+      catalog,
+      statusPage,
+      github,
+      () => new Date(observedAt)
+    );
+
+    const result = await application.buildIncidentBrief("payments-api");
+
+    expect(result.dataCompleteness).toBe("partial");
+    expect(result.sourceStatus.githubActions).toBe("unavailable");
+    expect(result.workflowRuns).toEqual([]);
+    expect(result.workflowRunsTotalCount).toBe(0);
+    expect(result.limitations).toContain(
+      "GitHub Actions workflow runs request failed (HTTP 403)."
+    );
+  });
+
+  it("returns an explicit unavailable status when the Statuspage provider throws", async () => {
     const statusPage: StatusPageGateway = {
       getServiceHealth: async () => {
         throw new Error("Do not expose provider details");
@@ -151,21 +234,8 @@ describe("OpsContextService", () => {
         sourceState: "available",
         limitations: []
       }),
-      getRecentWorkflowRuns: async (_service, query) => ({
-        workflowRuns: [
-          {
-            runId: 7,
-            name: "CI",
-            event: "push",
-            status: "completed",
-            conclusion: "success",
-            headBranch: "main",
-            headSha: "abc123",
-            createdAt: query.from,
-            updatedAt: query.to,
-            url: "https://github.com/example-org/payments-api/actions/runs/7"
-          }
-        ],
+      getRecentWorkflowRuns: async () => ({
+        workflowRuns: [successfulWorkflowRun()],
         totalCount: 1,
         sourceState: "available",
         limitations: []
@@ -192,5 +262,4 @@ describe("OpsContextService", () => {
       workflowRuns: [{ runId: 7, conclusion: "success" }]
     });
   });
-
 });

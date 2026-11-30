@@ -112,7 +112,7 @@ export function registerOpsContextTools(
     {
       title: "Build incident brief",
       description:
-        "Combine public service health and GitHub activity into a time-bounded, source-attributed evidence brief. Does not infer causation or deployment.",
+        "Combine public Statuspage health, GitHub releases and commits, and recent GitHub Actions workflow runs into one time-bounded evidence brief. Does not infer causation or deployment.",
       inputSchema: BuildIncidentBriefInputSchema,
       outputSchema: IncidentBriefOutputSchema,
       annotations: {
@@ -122,11 +122,12 @@ export function registerOpsContextTools(
         openWorldHint: true
       }
     },
-    async ({ serviceId, lookbackHours, maxChanges }) => {
+    async ({ serviceId, lookbackHours, maxChanges, maxWorkflowRuns }) => {
       const output = await application.buildIncidentBrief(
         serviceId,
         lookbackHours,
-        maxChanges
+        maxChanges,
+        maxWorkflowRuns
       );
       return {
         ...textResult(output),

@@ -2,7 +2,7 @@
 
 An evidence-first MCP server for operational incident triage.
 
-OpsContext combines public service-status information with public GitHub repository activity, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
+OpsContext combines public service-status information, GitHub repository activity, and GitHub Actions workflow outcomes, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
 
 **Project status:** Early development. The initial server supports stdio and includes four tools, two resources, and one prompt.
 
@@ -21,7 +21,7 @@ It does **not** diagnose an incident or establish causation. It returns traceabl
 | `get_service_health` | Read the configured service's public Statuspage status, components, and unresolved incidents. |
 | `get_recent_changes` | Read recent published GitHub releases and commits for the configured repository. |
 | `get_recent_workflow_runs` | Read recent GitHub Actions workflow run statuses and conclusions for the configured repository. |
-| `build_incident_brief` | Combine both providers into a time-bounded evidence brief. |
+| `build_incident_brief` | Combine Statuspage health, GitHub releases and commits, and GitHub Actions runs into one time-bounded evidence brief. |
 
 All tools are read-only and accept a configured `serviceId`, never an arbitrary URL.
 
@@ -65,7 +65,7 @@ MCP Server
 Application Service
    |-- Service health
    |-- Recent changes
-   |-- Incident brief
+   |-- Incident brief (Statuspage + GitHub + Actions)
    |
 Domain contracts
    |-- Service catalog
@@ -74,7 +74,7 @@ Domain contracts
    |
 Provider adapters
    |-- Public Statuspage API
-   |-- GitHub REST API
+   |-- GitHub REST API (releases, commits, Actions runs)
 ~~~
 
 ## Technology
@@ -165,6 +165,10 @@ The Inspector currently requires Node.js 22.23.4+, 24.22.1+, or 26.12.1+. The Op
 - Runbook reads are restricted to configured Markdown filenames and checked against the resolved runbooks directory, including symlinks.
 
 ## Evidence interpretation
+
+The incident brief queries Statuspage health, repository changes, and workflow runs concurrently for the same time window. Its `sourceStatus` reports each provider independently (`statuspage`, `github`, and `githubActions`). `dataCompleteness` is `complete` only when all three providers are available, `partial` when one or more sources are unavailable or partial, and `unavailable` when all three are unavailable.
+
+Workflow runs are exposed in `workflowRuns` and also represented as evidence items (`source: github_actions`, `kind: workflow_run`) with corresponding `workflow_run` signals. Each signal references evidence IDs so a host can trace every finding to its source.
 
 Each evidence item records:
 

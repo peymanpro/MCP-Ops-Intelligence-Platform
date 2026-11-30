@@ -43,7 +43,8 @@ export const BuildIncidentBriefInputSchema = z
   .object({
     serviceId: ServiceIdSchema,
     lookbackHours: z.number().int().min(1).max(168).default(24),
-    maxChanges: z.number().int().min(1).max(30).default(10)
+    maxChanges: z.number().int().min(1).max(30).default(10),
+    maxWorkflowRuns: z.number().int().min(1).max(20).default(10)
   })
   .strict();
 
@@ -164,9 +165,12 @@ export const IncidentBriefOutputSchema = z
     sourceStatus: z
       .object({
         statuspage: z.enum(PROVIDER_STATES),
-        github: z.enum(PROVIDER_STATES)
+        github: z.enum(PROVIDER_STATES),
+        githubActions: z.enum(PROVIDER_STATES)
       })
       .strict(),
+    workflowRuns: z.array(WorkflowRunSchema),
+    workflowRunsTotalCount: z.number().int().min(0),
     evidence: z.array(EvidenceSchema),
     signals: z.array(
       z
@@ -174,7 +178,8 @@ export const IncidentBriefOutputSchema = z
           kind: z.enum([
             "active_incident_reported",
             "degraded_component",
-            "repository_change"
+            "repository_change",
+            "workflow_run"
           ]),
           evidenceIds: z.array(z.string().min(1)).min(1)
         })
