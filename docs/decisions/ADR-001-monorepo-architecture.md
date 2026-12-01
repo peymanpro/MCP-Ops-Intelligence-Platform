@@ -1,12 +1,12 @@
-# ADR-001: Adopt a TypeScript Monorepo for OpsContext
+# ADR-001: Adopt a TypeScript Monorepo for MCP Ops Intelligence Platform
 
 - **Status:** Accepted
 - **Date:** 2026-12-01
-- **Decision owners:** OpsContext maintainers
+- **Decision owners:** MCP Ops Intelligence Platform maintainers
 
 ## Context
 
-OpsContext is evolving from a focused, read-only MCP server into an enterprise operations intelligence platform. The platform is expected to contain an MCP Host, reusable MCP Client capabilities, one or more MCP Servers, and a user-facing dashboard.
+MCP Ops Intelligence Platform evolves from a focused, read-only MCP server into an enterprise operations intelligence platform. The platform is expected to contain an MCP Host, reusable MCP Client capabilities, one or more MCP Servers, and a user-facing dashboard.
 
 These components belong to one product and need coordinated contracts, testing, local development, and version control. At the same time, they have different runtime responsibilities and must remain independently testable and deployable where appropriate.
 
@@ -19,7 +19,7 @@ Adopt a **pnpm workspace monorepo**, with Turborepo used for task orchestration 
 Use explicit top-level boundaries:
 
 ```text
-OpsContext/
+MCP-Ops-Intelligence-Platform/
 ├── apps/
 │   ├── mcp-host/                 # AI application: LLM orchestration, agents, API, auth
 │   └── dashboard/                # React user interface
