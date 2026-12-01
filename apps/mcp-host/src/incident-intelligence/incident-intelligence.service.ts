@@ -3,7 +3,7 @@ import {
   Injectable,
   ServiceUnavailableException
 } from "@nestjs/common";
-import type { IncidentBriefOutput } from "../../../../servers/opscontext-mcp-server/src/application/schemas.js";
+import type { IncidentBriefOutput } from "./incident-brief.schema.js";
 import {
   IncidentAnalysisSchema,
   type IncidentAnalysis
