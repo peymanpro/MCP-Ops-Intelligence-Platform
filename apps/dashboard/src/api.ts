@@ -61,7 +61,8 @@ export interface IncidentAnalysis {
 
 export interface IncidentResult {
   brief: IncidentBrief;
-  analysis: IncidentAnalysis;
+  analysis: IncidentAnalysis | null;
+  analysisStatus: "available" | "not_configured";
 }
 
 export interface SessionState {
