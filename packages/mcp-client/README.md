@@ -1,6 +1,6 @@
 # @opscontext/mcp-client
 
-A small host-side connection layer for OpsContext. It uses the official
+A small host-side connection layer for MCP Ops Intelligence Platform. It uses the official
 `@modelcontextprotocol/client` SDK and deliberately does not reimplement
 JSON-RPC, protocol negotiation, or transport lifecycle.
 

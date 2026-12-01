@@ -1,66 +1,75 @@
 <p align="center">
   <a href="public/opscontext-flow.svg">
-    <img src="public/opscontext-flow.gif" alt="Animated end-to-end architecture of OpsContext: MCP clients, transports, capabilities, public data providers, evidence normalization and incident brief." width="100%" />
+    <img src="public/opscontext-flow.svg" alt="Architecture of MCP Ops Intelligence Platform: MCP clients, transports, evidence providers, NestJS Host, dashboard and traceable incident brief." width="100%" />
   </a>
 </p>
 
-# OpsContext — Enterprise Operations Intelligence
+# MCP Ops Intelligence Platform
+
+**Evidence-first operational intelligence built with the Model Context Protocol (MCP), NestJS and React.**
 
 [![CI](https://github.com/peymanpro/MCP-Ops-Intelligence-Platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/peymanpro/MCP-Ops-Intelligence-Platform/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-An evidence-first operations intelligence platform, beginning with an MCP server for operational incident triage over local stdio and stateless Streamable HTTP.
+MCP Ops Intelligence Platform correlates public service-status information, GitHub repository activity and GitHub Actions workflow outcomes. It exposes normalized, traceable evidence through an MCP server and provides a secured NestJS Host and React operations dashboard for incident investigation.
 
-OpsContext combines public service-status information, GitHub repository activity, and GitHub Actions workflow outcomes, then exposes normalized operational evidence to MCP-compatible hosts through a small, read-only interface.
+The platform is designed to support investigation, not to manufacture certainty: a nearby commit is not proof of deployment, and temporal proximity is not proof of causation.
 
-**Project status:** Active engineering preview. The MCP Server, reusable MCP Client, NestJS Host security baseline, four tools, two resources, one prompt, and stateless HTTP deployment adapter are implemented. The Host is not yet independently deployed; LLM incident analysis and the full management dashboard remain planned.
+## Live deployment
 
+| Surface | URL | Access |
+| --- | --- | --- |
+| Public MCP demo | [Interactive demo](https://opscontext-mcp-server.vercel.app/) | Public, read-only sample |
+| Operations dashboard | [Open dashboard](https://opscontext-mcp-server.vercel.app/dashboard/) | Password-protected |
+| Remote MCP endpoint | [`/api/mcp`](https://opscontext-mcp-server.vercel.app/api/mcp) | Public, read-only sample |
+| Host health | [`/api/host/health`](https://opscontext-mcp-server.vercel.app/api/host/health) | Public health check |
 
-## Monorepo layout
+The public MCP endpoint uses an operator-controlled demo registry and public upstream APIs. It does not expose arbitrary provider URLs or write operations.
 
-The repository is organized as a pnpm workspace. The MCP Server and reusable MCP Client are implemented. A NestJS Host security baseline is present; its separate production deployment and end-to-end Host-to-Server verification are still in progress. The React Dashboard directory is currently a placeholder, not a completed application.
+The dashboard authenticates through a same-origin server-side BFF. The browser does not receive the Host API key and does not connect directly to the privileged Host or MCP endpoint.
+
+## What is implemented
+
+- **MCP Server:** local stdio and stateless Streamable HTTP transports; four tools, two resources and one prompt.
+- **Evidence providers:** public Statuspage, GitHub releases and commits, and GitHub Actions workflow runs.
+- **Reusable MCP Client:** a host-side connection wrapper around the official MCP TypeScript SDK.
+- **NestJS MCP Host:** bearer authentication, tool allowlisting, schema validation, audit logging, rate limiting, service discovery and incident endpoints.
+- **Incident brief:** evidence-only aggregation with independent provider status, completeness, source references, timestamps and limitations.
+- **Incident analysis:** optional OpenAI-compatible LLM analysis with schema validation and evidence-ID traceability.
+- **React operations dashboard:** authenticated incident investigation workspace with source coverage, completeness, metrics, findings, recommended actions, uncertainty, limitations and an evidence timeline.
+- **Vercel deployment:** public MCP demo, serverless NestJS Host routes and dashboard BFF.
+
+LLM analysis is an optional deployment capability. When provider settings are absent, the dashboard uses the evidence-only incident brief; it does not pretend that model analysis has run.
+
+## Architecture
 
 ```text
-apps/
-  mcp-host/                  # NestJS API boundary, auth, authorization, audit and MCP orchestration
-  dashboard/                 # Planned React operations dashboard
-packages/
-  mcp-client/                # Reusable official MCP SDK client wrapper
-servers/
-  opscontext-mcp-server/     # Existing operational evidence MCP server
-api/                         # Vercel Streamable HTTP deployment adapter
-public/                      # Interactive demo assets
-docs/decisions/              # Architecture Decision Records
+                         MCP clients / MCP Inspector
+                                    |
+                         stdio or Streamable HTTP
+                                    |
+                         MCP Ops Intelligence
+                                    |
+              +---------------------+---------------------+
+              |                                           |
+        MCP Server                                  NestJS Host
+              |                                  auth / allowlist / audit
+       +------+------+                                     |
+       |             |                              MCP Client wrapper
+   Statuspage      GitHub                                  |
+                     |                              Incident orchestration
+                GitHub Actions                               |
+       |             |                               Optional LLM analysis
+       +------+------+                                     |
+        Evidence normalization                              |
+                 |                                         |
+         Incident brief / evidence <------------------------+
+                                                           |
+                                                Dashboard server-side BFF
+                                                           |
+                                                 Authenticated React UI
 ```
 
-The root package coordinates workspace commands; the MCP Server owns its source, tests, configuration, and runbooks. The Vercel adapter remains at the repository root because it is a deployment entrypoint, not a separate business-logic layer.
-
-## Why OpsContext?
-
-During an incident, engineers often need to correlate information scattered across service-status pages and source repositories. OpsContext makes that context available to an AI application through the Model Context Protocol (MCP).
-
-It does **not** diagnose an incident or establish causation. It returns traceable evidence, timestamps, source availability, and explicit limitations so an engineer or AI host can investigate responsibly.
-
-## Live demo
-
-The public demo uses a configured GitHub Platform example and public upstream data; no API keys are required.
-
-- **Interactive demo:** [opscontext-mcp-server.vercel.app](https://opscontext-mcp-server.vercel.app/)
-- **Remote MCP endpoint:** [https://opscontext-mcp-server.vercel.app/api/mcp](https://opscontext-mcp-server.vercel.app/api/mcp)
-- **Transport:** stateless Streamable HTTP, compatible with MCP clients that support HTTP transport.
-
-To connect an MCP client, use the deployed endpoint as its remote server URL:
-
-```json
-{
-  "mcpServers": {
-    "opscontext": {
-      "url": "https://opscontext-mcp-server.vercel.app/api/mcp"
-    }
-  }
-}
-```
-
-The endpoint is a public, read-only demonstration. It uses the checked-in demo registry, exposes no arbitrary provider URL input, and applies Host/Origin checks plus a best-effort per-instance request limit. That in-memory limit is not a distributed quota or an authentication mechanism. The NestJS Host is a separate trust boundary; its API-key and tool-allowlist guards do not automatically protect this public demo endpoint.
+The Host is a separate trust boundary from the public MCP demo. Host APIs require server-side bearer authentication (except the health endpoint); tool calls are restricted by an explicit allowlist. The dashboard BFF holds the Host credential on the server and forwards only authenticated, same-origin requests.
 
 ## MCP capabilities
 
@@ -68,12 +77,12 @@ The endpoint is a public, read-only demonstration. It uses the checked-in demo r
 
 | Tool | Purpose |
 | --- | --- |
-| `get_service_health` | Read the configured service's public Statuspage status, components, and unresolved incidents. |
+| `get_service_health` | Read the configured service's public Statuspage status, components and unresolved incidents. |
 | `get_recent_changes` | Read recent published GitHub releases and commits for the configured repository. |
-| `get_recent_workflow_runs` | Read recent GitHub Actions workflow run statuses and conclusions for the configured repository. |
-| `build_incident_brief` | Combine Statuspage health, GitHub releases and commits, and GitHub Actions runs into one time-bounded evidence brief. |
+| `get_recent_workflow_runs` | Read recent GitHub Actions workflow statuses and conclusions. |
+| `build_incident_brief` | Combine Statuspage, GitHub and Actions signals into a time-bounded evidence brief. |
 
-All tools are read-only and accept a configured `serviceId`, never an arbitrary URL.
+All tools are read-only and accept a configured `serviceId`, not an arbitrary URL.
 
 ### Resources
 
@@ -86,71 +95,67 @@ All tools are read-only and accept a configured `serviceId`, never an arbitrary 
 
 | Prompt | Purpose |
 | --- | --- |
-| `incident_triage` | Guide the host model through an evidence-based investigation. |
+| `incident_triage` | Guide an MCP host through an evidence-based investigation. |
 
-The prompt does not execute tools itself. The MCP host and model decide when to read resources and call tools.
+### Host API
 
-## Design principles
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `GET /health` | Public | Host process health. |
+| `GET /mcp/tools` | Bearer-authenticated | Discover allowed MCP tools. |
+| `POST /mcp/tools/:name/call` | Bearer-authenticated + allowlisted | Invoke a validated MCP tool. |
+| `POST /incidents/brief` | Bearer-authenticated + allowlisted | Collect a validated evidence-only incident brief. |
+| `POST /incidents/analyze` | Bearer-authenticated + allowlisted | Add optional schema-validated LLM findings to the brief. |
 
-1. **Evidence before inference.** Every factual signal points to a source.
-2. **Temporal proximity is not causation.** A recent commit is not proof of deployment or incident cause.
-3. **Partial results are useful.** A provider failure must not discard evidence successfully retrieved from another provider.
-4. **Bounded inputs.** Model-supplied identifiers are validated and resolved through an explicit service registry.
-5. **Explicit provenance.** Provider event time and OpsContext observation time are represented separately.
-6. **Protocol-first.** MCP capabilities are separate from transport, application, and provider logic.
-7. **Read-only by default.** The server does not deploy code or modify external systems.
+On Vercel, Host routes are mounted under `/api/host`. The dashboard BFF exposes `/api/dashboard/session` for login/session/logout and `POST /api/dashboard/analyze` for the authenticated investigation flow.
 
-## Architecture
+## Security and operational boundaries
+
+- The public MCP demo is intentionally read-only and is not the authenticated Host API.
+- Provider URLs and service identifiers come from operator-controlled configuration; tool input cannot supply an arbitrary URL.
+- Dashboard sessions use HttpOnly, SameSite=Strict cookies signed with HMAC-SHA256.
+- Mutating dashboard BFF requests require a same-origin `Origin` header.
+- Host credentials and optional LLM provider keys remain server-side; never place them in browser-exposed `VITE_*` variables.
+- Tool names are constrained by `OPSCONTEXT_TOOL_ALLOWLIST`; missing Host auth configuration fails closed.
+- The demo and Host rate limiters are process-local. They are useful guardrails for this deployment, not distributed quotas. A multi-instance or multi-tenant production service should use shared rate-limit storage and platform-level protection.
+- Evidence items distinguish provider event time (`eventAt`) from platform observation time (`observedAt`), and preserve source URLs and evidence IDs.
+- LLM output is schema-validated and citations must reference evidence IDs in the source brief. This traceability control does not mathematically guarantee the truth of every generated sentence.
+
+## Monorepo layout
 
 ```text
-MCP Host / Interactive Demo
-       |                         |
-       | MCP over stdio          | Streamable HTTP
-       v                         v
-Local stdio entrypoint      Vercel Function (/api/mcp)
-       |                         |
-       +-----------+-------------+
-                   |
-              MCP Server
-       |-- Tools   |-- Resources   |-- Prompts
-                   |
-          Application Service
-       |-- Service health
-       |-- Recent changes
-       |-- Incident brief (Statuspage + GitHub + Actions)
-                   |
-             Domain contracts
-       |-- Service catalog   |-- Evidence   |-- Provider state
-                   |
-             Provider adapters
-       |-- Public Statuspage API
-       |-- GitHub REST API (releases, commits, Actions runs)
+api/
+  dashboard/                 # Same-origin session and analysis BFF routes
+  host/                      # Explicit Vercel routes for the NestJS Host
+  mcp.ts                     # Stateless Streamable HTTP MCP endpoint
+apps/
+  dashboard/                 # React + Vite operations dashboard
+  mcp-host/                  # NestJS auth, MCP orchestration and incident analysis
+packages/
+  mcp-client/                # Reusable MCP client wrapper
+servers/
+  opscontext-mcp-server/     # MCP tools, resources, prompt and provider adapters
+public/                      # Public demo, assets and favicon
+docs/
+  decisions/                 # Architecture decision records
+  security/                  # Host security model
+scripts/                     # Workspace and Vercel setup helpers
 ```
 
-The application composition is shared by both transports. The remote HTTP handler creates a fresh MCP server for each request and uses stateless operation, so it does not depend on in-memory session affinity across serverless invocations.
+The `opscontext` package names, configuration prefix and MCP resource URI scheme are internal implementation identifiers; the public project name is **MCP Ops Intelligence Platform**.
 
 ## Technology
 
-- TypeScript
-- Node.js 20+
+- TypeScript, Node.js and pnpm workspaces
 - Official MCP TypeScript SDK v2
-- Zod v4
-- pnpm
-- Vitest
+- NestJS Host and React 19 dashboard
+- Vite, Zod v4 and Vitest
 - Vercel Node.js Functions
+- GitHub Actions CI
 
-The implementation follows the official [MCP TypeScript SDK v2 documentation](https://ts.sdk.modelcontextprotocol.io/v2/).
+## Local development
 
-## Data sources
-
-- [Atlassian Statuspage API](https://developer.status.atlassian.com/api) — public status summaries, component states, and unresolved incidents.
-- [GitHub REST API](https://docs.github.com/en/rest) — public repository releases, commits, and Actions workflow runs.
-
-The initial implementation uses public read-only endpoints. Private Statuspage pages and authenticated management APIs are out of scope.
-
-## Local setup
-
-Requirements: Node.js 20 or newer and pnpm 10.
+Requirements: Node.js 24 and pnpm 10.
 
 1. Install dependencies:
 
@@ -158,94 +163,72 @@ Requirements: Node.js 20 or newer and pnpm 10.
 
 2. Choose a service registry:
 
-   **Run the public demo** (no API keys required):
+   **Public demo configuration (no API keys):**
 
    `cp servers/opscontext-mcp-server/config/services.demo.json servers/opscontext-mcp-server/config/services.json`
 
-   The demo reads GitHub's public Statuspage feed and the public `github/docs` repository. It includes a dedicated runbook that explains the limits of this example.
-
-   **Configure your own service:**
+   **Your own configured services:**
 
    `cp servers/opscontext-mcp-server/config/services.example.json servers/opscontext-mcp-server/config/services.json`
 
-   Edit `servers/opscontext-mcp-server/config/services.json` and set a public Statuspage base URL and a public GitHub repository for each service. Statuspage base URLs must be HTTPS origins. The model never supplies these URLs.
+   Edit the resulting file with public Statuspage and GitHub repository details. Service URLs are operator-controlled configuration and must not be supplied by an AI tool call.
 
-3. Start the local stdio server:
+3. Start the MCP server over stdio:
 
    `pnpm dev`
 
-For a compiled run:
+4. Run checks:
 
-- `pnpm build`
-- `pnpm start`
+   ```bash
+   pnpm typecheck
+   pnpm test
+   pnpm build
+   ```
 
-The stdio transport reserves stdout for MCP messages. Startup diagnostics are written to stderr.
+To inspect the local MCP server, run `pnpm inspect` after configuring the demo registry.
 
-### Try it with MCP Inspector
+### Full dashboard and Host locally
 
-With the demo registry copied to `servers/opscontext-mcp-server/config/services.json`, run:
-
-```bash
-pnpm inspect
-```
-
-This launches the official MCP Inspector, starts OpsContext over stdio, and opens a local browser UI. Select a tool and use `github-platform` as its `serviceId` to inspect the public demo data.
-
-The Inspector currently requires Node.js 22.23.4+, 24.22.1+, or 26.12.1+. The OpsContext server itself supports Node.js 20+ when run without the Inspector.
-
-### Run the Vercel app locally
-
-Install or invoke the Vercel CLI, link the repository to your Vercel project, then run:
+The dashboard's server-side BFF routes are Vercel Functions. Use the Vercel development runtime rather than Vite alone to test the complete login → BFF → NestJS Host → MCP Server path:
 
 ```bash
+pnpm install
 pnpm dlx vercel dev
 ```
 
-This serves the browser demo from `public/` and the MCP HTTP handler at `/api/mcp`.
+Configure the variables below in local Vercel environment settings or an uncommitted `.env.local` file. The Vite-only command `pnpm --filter @opscontext/dashboard dev` is intended for frontend styling and does not emulate the serverless API routes.
 
-### Environment variables
+## Environment configuration
 
-| Variable | Description |
+| Variable | Purpose |
 | --- | --- |
-| `OPSCONTEXT_CONFIG_PATH` | Optional path to the service registry JSON file. |
-| `OPSCONTEXT_RUNBOOKS_PATH` | Optional path to the runbooks directory. |
-| `OPSCONTEXT_ALLOWED_HOSTS` | Optional comma-separated host allowlist for the remote MCP endpoint; Vercel deployment hostnames are included automatically. |
+| `OPSCONTEXT_CONFIG_PATH` | Optional path to the MCP service registry. |
+| `OPSCONTEXT_RUNBOOKS_PATH` | Optional runbook directory. |
+| `OPSCONTEXT_ALLOWED_HOSTS` | Optional Host/Origin allowlist for the public MCP HTTP endpoint. |
+| `OPSCONTEXT_MCP_SERVER_URL` | Streamable HTTP endpoint used by the NestJS Host. |
+| `OPSCONTEXT_API_KEY` | Host bearer credential; use a random secret of at least 32 characters. |
+| `OPSCONTEXT_TOOL_ALLOWLIST` | Exact comma-separated MCP tool names permitted to the Host. |
+| `OPSCONTEXT_DASHBOARD_PASSWORD` | Password for the dashboard's server-side login. |
+| `OPSCONTEXT_DASHBOARD_SESSION_SECRET` | Random HMAC session-signing secret of at least 32 characters. |
+| `OPSCONTEXT_LLM_BASE_URL` | Optional OpenAI-compatible provider base URL. |
+| `OPSCONTEXT_LLM_MODEL` | Optional provider model identifier. |
+| `OPSCONTEXT_LLM_API_KEY` | Optional provider key; server-side only. |
+| `OPSCONTEXT_LLM_TIMEOUT_MS` | Optional LLM request timeout (default: 20000 ms). |
 
-The Vercel Function defaults to the public demo registry. Use operator-controlled configuration paths for a custom deployment.
-
-## Development commands
-
-- `pnpm typecheck` — TypeScript validation, including the Vercel API entrypoint.
-- `pnpm test` — unit, stdio protocol, and remote HTTP protocol tests.
-- `pnpm build` — compile the MCP server into `servers/opscontext-mcp-server/dist/`.
-- `pnpm check` — run typecheck, tests, and build.
-- `pnpm inspect` — launch the MCP Inspector with the local stdio server.
-
-## Security boundaries
-
-- No arbitrary URL input from tools.
-- Provider URLs are derived only from operator-controlled configuration.
-- No write operations against providers.
-- Public data sources do not require credentials.
-- Provider-returned text is untrusted data and must never be treated as instructions.
-- Runbook reads are restricted to configured Markdown filenames and checked against the resolved runbooks directory, including symlinks.
-- Remote MCP requests are restricted to configured Host/Origin values and bounded request size.
-- The demo includes a best-effort per-instance burst limit; use a distributed rate limiter and authentication before adapting this public sample for a production multi-tenant service.
+Use separate random values for the dashboard password, session secret and Host API key. Configure production secrets in Vercel Project Settings → Environment Variables. Never commit secrets or expose them through client-side build variables.
 
 ## Evidence interpretation
 
-The incident brief queries Statuspage health, repository changes, and workflow runs concurrently for the same time window. Its `sourceStatus` reports each provider independently (`statuspage`, `github`, and `githubActions`). `dataCompleteness` is `complete` only when all three providers are available, `partial` when one or more sources are unavailable or partial, and `unavailable` when all three are unavailable.
-
-Workflow runs are exposed in `workflowRuns` and also represented as evidence items (`source: github_actions`, `kind: workflow_run`) with corresponding `workflow_run` signals. Each signal references evidence IDs so a host can trace every finding to its source.
+The incident brief queries Statuspage health, repository changes and workflow runs concurrently for the same lookback window. Each provider has an independent status (`statuspage`, `github`, `githubActions`). Completeness is reported as `complete`, `partial` or `unavailable` based on provider availability.
 
 Each evidence item records:
 
 - `eventAt` — the provider-reported event timestamp.
-- `observedAt` — when OpsContext received the information.
-- `source` and `kind` — where the information came from and what it describes.
+- `observedAt` — when the platform received the information.
+- `source` and `kind` — the provider and evidence category.
 - `url` — a source link for verification.
 
-A repository commit does not prove that the commit was deployed. A successful CI workflow run is not proof of deployment, and a failed workflow run is not proof that users are affected. Timestamp proximity does not establish causation. OpsContext reports evidence and limitations; it does not invent a root cause.
+A repository commit does not prove that the commit was deployed. A successful CI workflow run is not proof of deployment or production health, and a failed workflow run is not proof that users are affected. The platform reports evidence, uncertainty and limitations; it does not invent a root cause.
 
 ## License
 

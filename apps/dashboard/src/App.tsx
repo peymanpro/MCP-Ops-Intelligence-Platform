@@ -44,7 +44,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
   return (
     <main className="auth-shell">
       <div className="auth-card">
-        <div className="brand-lockup"><span className="brand-symbol">OC</span><span>OPSCONTEXT</span></div>
+        <div className="brand-lockup"><span className="brand-symbol">MCP</span><span>OPS INTELLIGENCE PLATFORM</span></div>
         <div className="auth-kicker">OPERATIONS INTELLIGENCE</div>
         <h1>Welcome back.</h1>
         <p className="muted">Sign in to review operational evidence and incident analysis.</p>
@@ -162,7 +162,7 @@ function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand-lockup" href="/dashboard/"><span className="brand-symbol">OC</span><span>OPSCONTEXT</span></a>
+        <a className="brand-lockup" href="/dashboard/"><span className="brand-symbol">MCP</span><span>OPS INTELLIGENCE PLATFORM</span></a>
         <div className="sidebar-label">WORKSPACE</div>
         <nav className="side-nav" aria-label="Main navigation">
           <a href="#overview" className="nav-item active"><span>◫</span> Overview</a>
@@ -299,7 +299,7 @@ function App() {
             <div><span className="section-overline">SOURCE LIMITATIONS</span><h2>What this data cannot establish</h2></div>
             <ul>{brief.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}</ul>
           </section> : null}
-          <footer className="page-footer"><span>OPSCONTEXT · EVIDENCE-FIRST OPERATIONS</span><span>READ-ONLY · TRACEABLE · EXPLICIT ABOUT UNCERTAINTY</span></footer>
+          <footer className="page-footer"><span>MCP OPS INTELLIGENCE PLATFORM · EVIDENCE-FIRST OPERATIONS</span><span>READ-ONLY · TRACEABLE · EXPLICIT ABOUT UNCERTAINTY</span></footer>
         </div>
       </main>
     </div>
