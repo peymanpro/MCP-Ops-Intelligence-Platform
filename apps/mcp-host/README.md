@@ -35,3 +35,10 @@ The analysis validates its output schema and rejects any finding or action that 
 Missing auth configuration fails closed. The in-memory rate limiter is single-process only; see [the security baseline](../../docs/security/host-security.md) before deploying multiple Host instances.
 
 The Host orchestrates evidence collection and LLM analysis server-side; provider credentials are never returned to browser clients.
+
+## Incident endpoints
+
+- `POST /incidents/brief` collects and validates the source-backed MCP incident brief. It does not require an LLM provider.
+- `POST /incidents/analyze` collects the same brief and adds schema-validated LLM findings, recommended actions, uncertainty and confidence.
+
+Both routes require Host bearer authentication and `build_incident_brief` in `OPSCONTEXT_TOOL_ALLOWLIST`. Evidence-only mode is useful when an LLM provider is not configured; no claims about model analysis are presented in that mode.

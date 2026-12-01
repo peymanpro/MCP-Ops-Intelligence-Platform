@@ -26,6 +26,7 @@ export class AppModule implements NestModule {
     consumer.apply(AuditMiddleware).forRoutes(
       { path: "mcp/tools", method: RequestMethod.GET },
       { path: "mcp/tools/:name/call", method: RequestMethod.POST },
+      { path: "incidents/brief", method: RequestMethod.POST },
       { path: "incidents/analyze", method: RequestMethod.POST }
     );
   }

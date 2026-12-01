@@ -7,6 +7,7 @@ npm install --no-audit --no-fund
 npm install --prefix packages/mcp-client --no-audit --no-fund
 npm install --prefix servers/opscontext-mcp-server --no-audit --no-fund
 npm install --prefix apps/mcp-host --no-audit --no-fund
+npm install --prefix apps/dashboard --no-audit --no-fund
 
 corepack enable
 corepack prepare pnpm@10.34.9 --activate
