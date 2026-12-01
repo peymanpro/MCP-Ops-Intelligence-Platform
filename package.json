@@ -11,7 +11,7 @@
     "inspect": "pnpm --filter @opscontext/mcp-server inspect",
     "build": "pnpm -r --if-present build",
     "start": "pnpm --filter @opscontext/mcp-server start",
-    "typecheck": "pnpm -r --if-present typecheck",
+    "typecheck": "pnpm exec tsc --noEmit -p tsconfig.json && pnpm -r --if-present typecheck",
     "test": "pnpm --filter @opscontext/mcp-client build && pnpm -r --if-present test",
     "test:watch": "pnpm --filter @opscontext/mcp-server test:watch",
     "check": "pnpm -r --if-present check"
