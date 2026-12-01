@@ -130,7 +130,9 @@ function App() {
     try {
       const next = await analyzeIncident(serviceId, lookbackHours);
       setResult(next);
-      setNotice("Evidence collection and model analysis completed.");
+      setNotice(next.analysisStatus === "available"
+        ? "Evidence collection and model analysis completed."
+        : "Evidence collection completed. LLM provider is not configured; model analysis is disabled.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Analysis request failed");
     } finally {
@@ -207,7 +209,7 @@ function App() {
                 <small>UTC time window used for source collection.</small>
               </div>
               <button className="primary-button analyze-button" type="submit" disabled={busy}>
-                {busy ? <><span className="spinner" /> Collecting evidence…</> : <>Run incident analysis <span>→</span></>}
+                {busy ? <><span className="spinner" /> Collecting evidence…</> : <>Collect evidence &amp; analyze <span>→</span></>}
               </button>
             </form>
             {error && <div className="alert alert-error" role="alert">{error}</div>}
@@ -236,7 +238,9 @@ function App() {
 
           <section className="section-block analysis-section" id="analysis">
             <div className="section-head"><div><div className="section-overline">04 / MODEL ASSESSMENT</div><h2>Incident intelligence</h2></div>
-              {analysis && <span className={"assessment-tag assessment-" + analysis.assessment}>{humanize(analysis.assessment)}</span>}</div>
+              {analysis
+                ? <span className={"assessment-tag assessment-" + analysis.assessment}>{humanize(analysis.assessment)}</span>
+                : result && <span className="assessment-tag">Evidence-only mode · LLM not configured</span>}</div>
             {analysis ? (
               <div className="analysis-grid">
                 <div className="analysis-summary">
@@ -274,7 +278,13 @@ function App() {
                   {analysis.uncertainties.length ? <ul>{analysis.uncertainties.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p className="empty-copy">No additional uncertainties reported.</p>}
                 </div>
               </div>
-            ) : <div className="empty-state"><div className="empty-orbit">◈</div><strong>Analysis will appear here</strong><p>Run an investigation to build a source-backed incident brief and receive a structured assessment.</p></div>}
+            ) : <div className="empty-state">
+              <div className="empty-orbit">◈</div>
+              <strong>{result ? "Evidence collected · model analysis unavailable" : "Analysis will appear here"}</strong>
+              <p>{result
+                ? "The verified incident brief is available below. Configure an OpenAI-compatible provider on the server to enable AI assessment; no browser-side key is needed."
+                : "Run an investigation to build a source-backed incident brief and receive a structured assessment."}</p>
+            </div>}
           </section>
 
           <section className="section-block" id="evidence">
