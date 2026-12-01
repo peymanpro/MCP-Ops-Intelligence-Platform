@@ -6,21 +6,64 @@
   "functions": {
     "api/mcp.ts": {
       "maxDuration": 30,
-      "regions": ["fra1"],
+      "regions": [
+        "fra1"
+      ],
       "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
     },
     "api/host/[...path].ts": {
       "maxDuration": 60,
-      "regions": ["fra1"],
+      "regions": [
+        "fra1"
+      ],
       "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
     },
     "api/dashboard/session.ts": {
       "maxDuration": 10,
-      "regions": ["fra1"]
+      "regions": [
+        "fra1"
+      ]
     },
     "api/dashboard/analyze.ts": {
       "maxDuration": 60,
-      "regions": ["fra1"]
+      "regions": [
+        "fra1"
+      ]
+    },
+    "api/host/health.ts": {
+      "maxDuration": 60,
+      "regions": [
+        "fra1"
+      ],
+      "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
+    },
+    "api/host/mcp/tools.ts": {
+      "maxDuration": 60,
+      "regions": [
+        "fra1"
+      ],
+      "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
+    },
+    "api/host/mcp/tools/[name]/call.ts": {
+      "maxDuration": 60,
+      "regions": [
+        "fra1"
+      ],
+      "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
+    },
+    "api/host/incidents/brief.ts": {
+      "maxDuration": 60,
+      "regions": [
+        "fra1"
+      ],
+      "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
+    },
+    "api/host/incidents/analyze.ts": {
+      "maxDuration": 60,
+      "regions": [
+        "fra1"
+      ],
+      "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
     }
   },
   "installCommand": "bash scripts/vercel-install.sh"
