@@ -58,7 +58,11 @@ export default async function handler(request: DashboardRequest, response: Serve
       return sendJson(response, 503, { message: "Invalid Host API URL configuration." });
     }
     base.pathname = base.pathname.replace(/\/+$/, "") + "/";
-    target = new URL("incidents/analyze", base);
+    const llmConfigured = Boolean(
+      process.env.OPSCONTEXT_LLM_BASE_URL?.trim() &&
+      process.env.OPSCONTEXT_LLM_MODEL?.trim()
+    );
+    target = new URL(llmConfigured ? "incidents/analyze" : "incidents/brief", base);
   } catch {
     return sendJson(response, 503, { message: "Invalid Host API URL configuration." });
   }
@@ -88,7 +92,18 @@ export default async function handler(request: DashboardRequest, response: Serve
     let payload: unknown;
     try { payload = JSON.parse(text); }
     catch { return sendJson(response, 502, { message: "The operations Host returned invalid JSON." }); }
-    return sendJson(response, 200, payload);
+    const record = typeof payload === "object" && payload !== null
+      ? payload as Record<string, unknown>
+      : {};
+    const llmConfigured = Boolean(
+      process.env.OPSCONTEXT_LLM_BASE_URL?.trim() &&
+      process.env.OPSCONTEXT_LLM_MODEL?.trim()
+    );
+    return sendJson(response, 200, {
+      ...record,
+      analysis: llmConfigured ? record.analysis ?? null : null,
+      analysisStatus: llmConfigured ? "available" : "not_configured"
+    });
   } catch {
     return sendJson(response, 502, { message: "The operations Host could not be reached." });
   }
