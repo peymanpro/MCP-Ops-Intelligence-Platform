@@ -1,6 +1,6 @@
-# OpsContext MCP Host
+# MCP Ops Intelligence Platform — NestJS MCP Host
 
-NestJS application acting as the trusted backend boundary between clients and the OpsContext MCP server.
+NestJS application acting as the trusted backend boundary between clients and the MCP Server.
 
 ## Responsibilities
 
