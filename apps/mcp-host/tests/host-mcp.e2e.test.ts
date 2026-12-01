@@ -109,8 +109,9 @@ describe("NestJS Host → MCP Server end-to-end", () => {
 
     const headers = { authorization: `Bearer ${process.env.OPSCONTEXT_API_KEY}` };
     const discovered = await fetch(`${base}/mcp/tools`, { headers });
-    expect(discovered.status).toBe(200);
-    const tools = await discovered.json() as { tools: Array<{ name: string }> };
+    const discoveredBody = await discovered.text();
+    expect(discovered.status, `Host tool discovery failed: ${discoveredBody}`).toBe(200);
+    const tools = JSON.parse(discoveredBody) as { tools: Array<{ name: string }> };
     expect(tools.tools.map((tool) => tool.name)).toContain("get_service_health");
 
     const invoked = await fetch(`${base}/mcp/tools/get_service_health/call`, {
