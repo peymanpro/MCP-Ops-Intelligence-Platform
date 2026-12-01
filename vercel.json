@@ -1,13 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "buildCommand": "pnpm build",
+  "outputDirectory": "public",
   "functions": {
     "api/mcp.ts": {
       "maxDuration": 30,
-      "regions": [
-        "fra1"
-      ],
+      "regions": ["fra1"],
       "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
+    },
+    "api/host/[...path].ts": {
+      "maxDuration": 60,
+      "regions": ["fra1"],
+      "includeFiles": "{servers/opscontext-mcp-server/config/services.demo.json,servers/opscontext-mcp-server/runbooks/**}"
+    },
+    "api/dashboard/session.ts": {
+      "maxDuration": 10,
+      "regions": ["fra1"]
+    },
+    "api/dashboard/analyze.ts": {
+      "maxDuration": 60,
+      "regions": ["fra1"]
     }
   },
   "installCommand": "bash scripts/vercel-install.sh"
