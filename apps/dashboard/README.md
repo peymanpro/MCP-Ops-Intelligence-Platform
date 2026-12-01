@@ -45,7 +45,9 @@ Use separate random values for the dashboard password, session signing secret, a
 - Mutating BFF requests require a same-origin `Origin` header.
 - The Host API key is injected only by the server-side BFF.
 - The Host still performs bearer authentication, tool allowlisting, rate limiting, schema validation and audit logging.
-- The LLM only receives the incident brief; returned evidence IDs are checked against the source brief.
+- When LLM provider settings are absent, the BFF calls the Host's evidence-only endpoint and the dashboard still renders the validated incident brief and timeline. When a provider is configured, the dashboard also renders the structured LLM assessment.
+
+The LLM only receives the incident brief; returned evidence IDs are checked against the source brief.
 - The dashboard presents limitations and uncertainty instead of treating time proximity as proof of causation.
 - Session signing, password checks and origin validation have unit coverage.
 
