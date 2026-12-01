@@ -4,13 +4,15 @@ A React operations console for evidence-first incident investigation. It calls t
 
 ## Local development
 
-Run the NestJS Host on port 3001 and configure its environment as described in [the Host README](../mcp-host/README.md). Then start the dashboard:
+For the complete local flow, use Vercel's local function runtime so the dashboard pages and server-side BFF endpoints are served together:
 
 ```bash
-pnpm --filter @opscontext/dashboard dev
+pnpm install
+pnpm --filter @opscontext/dashboard build
+npx vercel dev
 ```
 
-The Vite development server proxies `/api/dashboard` to port 3000 and `/api/host` to port 3001. The dashboard requires an authenticated session and a configured Host.
+Set the Host and Dashboard variables described below in a local `.env.local` file (never commit it). The NestJS Host connects to the configured Streamable HTTP MCP endpoint. You can also run the Vite server with `pnpm --filter @opscontext/dashboard dev` for frontend-only styling work; its serverless API routes are not emulated by Vite.
 
 ## Production
 
@@ -45,5 +47,6 @@ Use separate random values for the dashboard password, session signing secret, a
 - The Host still performs bearer authentication, tool allowlisting, rate limiting, schema validation and audit logging.
 - The LLM only receives the incident brief; returned evidence IDs are checked against the source brief.
 - The dashboard presents limitations and uncertainty instead of treating time proximity as proof of causation.
+- Session signing, password checks and origin validation have unit coverage.
 
 The Host's in-memory rate limiter is process-local. For multi-instance production use, replace it with a shared store and configure a platform-level quota/WAF.
