@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Post, BadRequestException, UseGuards, ServiceUnavailableException } from "@nestjs/common";
 import { z } from "zod";
-import { IncidentBriefOutputSchema } from "../../../servers/opscontext-mcp-server/src/application/schemas.js";
+import { IncidentBriefOutputSchema } from "./incident-intelligence/incident-brief.schema.js";
 import { McpService } from "./mcp.service.js";
 import { IncidentIntelligenceService } from "./incident-intelligence/incident-intelligence.service.js";
 import { ApiKeyGuard } from "./security/api-key.guard.js";
