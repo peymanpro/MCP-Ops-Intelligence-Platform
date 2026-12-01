@@ -1,6 +1,12 @@
-import { Body, Controller, Get, Param, Post, BadRequestException, UseGuards, ServiceUnavailableException, Inject } from "@nestjs/common";
+import {
+  Body, Controller, Get, Param, Post, BadRequestException, UseGuards,
+  ServiceUnavailableException, Inject
+} from "@nestjs/common";
 import { z } from "zod";
-import { IncidentBriefOutputSchema } from "./incident-intelligence/incident-brief.schema.js";
+import {
+  IncidentBriefOutputSchema,
+  type IncidentBriefOutput
+} from "./incident-intelligence/incident-brief.schema.js";
 import { McpService } from "./mcp.service.js";
 import { IncidentIntelligenceService } from "./incident-intelligence/incident-intelligence.service.js";
 import { ApiKeyGuard } from "./security/api-key.guard.js";
@@ -9,7 +15,7 @@ import { RateLimitGuard } from "./security/rate-limit.guard.js";
 import { IncidentToolAuthorizationGuard } from "./incident-intelligence/incident-tool-authorization.guard.js";
 
 const callSchema = z.object({ arguments: z.record(z.string(), z.unknown()).default({}) }).strict();
-const analyzeSchema = z.object({
+const incidentRequestSchema = z.object({
   serviceId: z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/),
   lookbackHours: z.number().int().min(1).max(168).default(24)
 }).strict();
@@ -36,19 +42,37 @@ export class AppController {
     return this.mcp.callTool(name, parsed.data.arguments);
   }
 
+  @Post("incidents/brief")
+  @UseGuards(ApiKeyGuard, IncidentToolAuthorizationGuard, RateLimitGuard)
+  async getIncidentBrief(@Body() body: unknown) {
+    const parsed = incidentRequestSchema.safeParse(body ?? {});
+    if (!parsed.success) throw new BadRequestException("Invalid incident brief request");
+    const brief = await this.collectIncidentBrief(parsed.data.serviceId, parsed.data.lookbackHours);
+    return { brief };
+  }
+
   @Post("incidents/analyze")
   @UseGuards(ApiKeyGuard, IncidentToolAuthorizationGuard, RateLimitGuard)
   async analyzeIncident(@Body() body: unknown) {
-    const parsed = analyzeSchema.safeParse(body ?? {});
+    const parsed = incidentRequestSchema.safeParse(body ?? {});
     if (!parsed.success) throw new BadRequestException("Invalid incident analysis request");
+    const brief = await this.collectIncidentBrief(parsed.data.serviceId, parsed.data.lookbackHours);
+    const analysis = await this.incidentIntelligence.analyze(brief);
+    return { brief, analysis };
+  }
+
+  private async collectIncidentBrief(serviceId: string, lookbackHours: number): Promise<IncidentBriefOutput> {
     const result = await this.mcp.callTool("build_incident_brief", {
-      serviceId: parsed.data.serviceId,
-      lookbackHours: parsed.data.lookbackHours
+      serviceId,
+      lookbackHours
     });
-    if (result.isError) throw new ServiceUnavailableException("MCP incident evidence collection failed");
+    if (result.isError) {
+      throw new ServiceUnavailableException("MCP incident evidence collection failed");
+    }
     const brief = IncidentBriefOutputSchema.safeParse(result.structuredContent);
-    if (!brief.success) throw new ServiceUnavailableException("MCP server returned an invalid incident brief");
-    const analysis = await this.incidentIntelligence.analyze(brief.data);
-    return { brief: brief.data, analysis };
+    if (!brief.success) {
+      throw new ServiceUnavailableException("MCP server returned an invalid incident brief");
+    }
+    return brief.data;
   }
 }
