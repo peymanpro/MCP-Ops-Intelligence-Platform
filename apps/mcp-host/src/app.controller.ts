@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, BadRequestException, UseGuards, ServiceUnavailableException } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, BadRequestException, UseGuards, ServiceUnavailableException, Inject } from "@nestjs/common";
 import { z } from "zod";
 import { IncidentBriefOutputSchema } from "./incident-intelligence/incident-brief.schema.js";
 import { McpService } from "./mcp.service.js";
@@ -17,8 +17,8 @@ const analyzeSchema = z.object({
 @Controller()
 export class AppController {
   constructor(
-    private readonly mcp: McpService,
-    private readonly incidentIntelligence: IncidentIntelligenceService
+    @Inject(McpService) private readonly mcp: McpService,
+    @Inject(IncidentIntelligenceService) private readonly incidentIntelligence: IncidentIntelligenceService
   ) {}
 
   @Get("health")
